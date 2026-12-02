@@ -1,0 +1,268 @@
+{
+ "totalItems": 6,
+ "success": true,
+ "errors": [],
+ "results": [
+  {
+   "productId": 502552,
+   "name": "Bulbasaur - 001/165",
+   "cleanName": "Bulbasaur 001 165",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/502552_200w.jpg",
+   "categoryId": 3,
+   "groupId": 23237,
+   "url": "https://www.tcgplayer.com/product/502552/pokemon-sv-scarlet-and-violet-151-bulbasaur-001-165",
+   "modifiedOn": "2026-08-11T02:05:01.42",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Card Number",
+     "value": "001/165"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Common"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Grass"
+    },
+    {
+     "name": "HP",
+     "displayName": "HP",
+     "value": "70"
+    },
+    {
+     "name": "Stage",
+     "displayName": "Stage",
+     "value": "Basic"
+    },
+    {
+     "name": "Weakness",
+     "displayName": "Weakness",
+     "value": "Rx2"
+    },
+    {
+     "name": "Resistance",
+     "displayName": "Resistance",
+     "value": "None"
+    },
+    {
+     "name": "RetreatCost",
+     "displayName": "Retreat Cost",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "productId": 502558,
+   "name": "Charizard ex - 006/165",
+   "cleanName": "Charizard ex 006 165",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/502558_200w.jpg",
+   "categoryId": 3,
+   "groupId": 23237,
+   "url": "https://www.tcgplayer.com/product/502558/pokemon-sv-scarlet-and-violet-151-charizard-ex-006-165",
+   "modifiedOn": "2026-04-14T00:13:25.33",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Card Number",
+     "value": "006/165"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Double Rare"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Fire"
+    },
+    {
+     "name": "HP",
+     "displayName": "HP",
+     "value": "330"
+    },
+    {
+     "name": "Stage",
+     "displayName": "Stage",
+     "value": "Stage 2"
+    },
+    {
+     "name": "Weakness",
+     "displayName": "Weakness",
+     "value": "Wx2"
+    },
+    {
+     "name": "Resistance",
+     "displayName": "Resistance",
+     "value": "None"
+    },
+    {
+     "name": "RetreatCost",
+     "displayName": "Retreat Cost",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "productId": 516566,
+   "name": "Mew ex - 151/165",
+   "cleanName": "Mew ex 151 165",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/516566_200w.jpg",
+   "categoryId": 3,
+   "groupId": 23237,
+   "url": "https://www.tcgplayer.com/product/516566/pokemon-sv-scarlet-and-violet-151-mew-ex-151-165",
+   "modifiedOn": "2026-08-08T01:59:23.093",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Card Number",
+     "value": "151/165"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Double Rare"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Psychic"
+    },
+    {
+     "name": "HP",
+     "displayName": "HP",
+     "value": "180"
+    },
+    {
+     "name": "Stage",
+     "displayName": "Stage",
+     "value": "Basic"
+    },
+    {
+     "name": "Weakness",
+     "displayName": "Weakness",
+     "value": "Dx2"
+    },
+    {
+     "name": "Resistance",
+     "displayName": "Resistance",
+     "value": "F-30"
+    }
+   ]
+  },
+  {
+   "productId": 516997,
+   "name": "Bulbasaur - 166/165",
+   "cleanName": "Bulbasaur 166 165",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/516997_200w.jpg",
+   "categoryId": 3,
+   "groupId": 23237,
+   "url": "https://www.tcgplayer.com/product/516997/pokemon-sv-scarlet-and-violet-151-bulbasaur-166-165",
+   "modifiedOn": "2026-08-11T02:06:09.037",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": [
+    {
+     "name": "Number",
+     "displayName": "Card Number",
+     "value": "166/165"
+    },
+    {
+     "name": "Rarity",
+     "displayName": "Rarity",
+     "value": "Illustration Rare"
+    },
+    {
+     "name": "Card Type",
+     "displayName": "Card Type",
+     "value": "Grass"
+    },
+    {
+     "name": "HP",
+     "displayName": "HP",
+     "value": "70"
+    },
+    {
+     "name": "Stage",
+     "displayName": "Stage",
+     "value": "Basic"
+    },
+    {
+     "name": "Weakness",
+     "displayName": "Weakness",
+     "value": "Rx2"
+    },
+    {
+     "name": "Resistance",
+     "displayName": "Resistance",
+     "value": "None"
+    },
+    {
+     "name": "RetreatCost",
+     "displayName": "Retreat Cost",
+     "value": "2"
+    }
+   ]
+  },
+  {
+   "productId": 501999,
+   "name": "151 Pokemon Center Elite Trainer Box (Exclusive)",
+   "cleanName": "151 Pokemon Center Elite Trainer Box Exclusive",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/501999_200w.jpg",
+   "categoryId": 3,
+   "groupId": 23237,
+   "url": "https://www.tcgplayer.com/product/501999/pokemon-sv-scarlet-and-violet-151-151-pokemon-center-elite-trainer-box-exclusive",
+   "modifiedOn": "2026-02-19T18:47:19.317",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": []
+  },
+  {
+   "productId": 502000,
+   "name": "151 Booster Bundle",
+   "cleanName": "151 Booster Bundle",
+   "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/502000_200w.jpg",
+   "categoryId": 3,
+   "groupId": 23237,
+   "url": "https://www.tcgplayer.com/product/502000/pokemon-sv-scarlet-and-violet-151-151-booster-bundle",
+   "modifiedOn": "2026-10-22T19:56:00.52",
+   "imageCount": 1,
+   "presaleInfo": {
+    "isPresale": false,
+    "releasedOn": null,
+    "note": null
+   },
+   "extendedData": []
+  }
+ ]
+}

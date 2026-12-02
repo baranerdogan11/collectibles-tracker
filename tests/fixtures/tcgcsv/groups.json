@@ -1,0 +1,25 @@
+{
+ "totalItems": 2,
+ "success": true,
+ "errors": [],
+ "results": [
+  {
+   "groupId": 23237,
+   "name": "SV: Scarlet & Violet 151",
+   "abbreviation": "MEW",
+   "isSupplemental": false,
+   "publishedOn": "2023-09-22T00:00:00",
+   "modifiedOn": "2026-11-23T18:42:11.897",
+   "categoryId": 3
+  },
+  {
+   "groupId": 24955,
+   "name": "ME07: Flowing Fists",
+   "abbreviation": "FLO",
+   "isSupplemental": false,
+   "publishedOn": "2027-02-06T00:00:00",
+   "modifiedOn": "2026-11-20T19:44:01.867",
+   "categoryId": 3
+  }
+ ]
+}
