@@ -30,6 +30,10 @@ from ct.sources.pokemon.tcgcsv import CATEGORY_ID, USER_AGENT
 ARCHIVE_URL = "https://tcgcsv.com/archive/tcgplayer/prices-{date}.ppmd.7z"
 FIRST_ARCHIVE = "2024-02-08"
 DOWNLOAD_ATTEMPTS = 3
+RATE_LIMIT_RETRIES = 6  # 429s are retried separately, waiting Retry-After each time
+RATE_LIMIT_WAIT_S = 60.0
+RATE_LIMIT_MAX_WAIT_S = 600.0
+ARCHIVE_PAUSE_S = 2.0  # pause between archive downloads, to stay under tcgcsv.com rate limits
 MAX_GAP_SHARE = 0.10
 
 
@@ -55,22 +59,34 @@ class BackfillReport:
 def download_archive(day: str, dest: Path, backoff_s: float = 5.0) -> Path:
     """Download one day's archive, retrying transient failures; raises ArchiveMissing on 404."""
     out = dest / f"prices-{day}.ppmd.7z"
-    for attempt in range(DOWNLOAD_ATTEMPTS):
+    attempt = rate_limited = 0
+    while True:
         try:
             r = requests.get(ARCHIVE_URL.format(date=day), headers={"User-Agent": USER_AGENT}, timeout=120,
                              stream=True)
             if r.status_code == 404:
                 raise ArchiveMissing(day)
+            if r.status_code == 429 and rate_limited < RATE_LIMIT_RETRIES:
+                rate_limited += 1
+                time.sleep(_retry_after(r.headers.get("Retry-After")))
+                continue
             r.raise_for_status()
             with open(out, "wb") as f:
                 for chunk in r.iter_content(1 << 20):
                     f.write(chunk)
             return out
         except requests.RequestException:
-            if attempt == DOWNLOAD_ATTEMPTS - 1:
+            attempt += 1
+            if attempt >= DOWNLOAD_ATTEMPTS:
                 raise
-            time.sleep(backoff_s * (attempt + 1))
-    raise AssertionError("unreachable")
+            time.sleep(backoff_s * attempt)
+
+
+def _retry_after(value: str | None) -> float:
+    try:
+        return min(max(float(value), 1.0), RATE_LIMIT_MAX_WAIT_S)
+    except (TypeError, ValueError):
+        return RATE_LIMIT_WAIT_S
 
 
 def run_7z(archive: Path, out_dir: Path) -> Path:
@@ -128,10 +144,14 @@ def backfill(start: str, end: str, download: Callable = download_archive, extrac
     if end < start:
         raise ValueError("end is before start")
     rep = BackfillReport()
+    downloaded = 0
     for day in _days(start, end):
         if (paths.bronze_dir(day) / "_SUCCESS").exists():
             rep.days_skipped_existing += 1
             continue
+        if downloaded:
+            time.sleep(ARCHIVE_PAUSE_S)
+        downloaded += 1
         work = Path(tempfile.mkdtemp(prefix=f"tcgcsv-{day}-"))
         try:
             archive = download(day, work)
