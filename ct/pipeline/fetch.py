@@ -22,6 +22,7 @@ class FetchReport:
     products: int = 0
     prices: int = 0
     skipped_groups: list[int] = field(default_factory=list)
+    skipped_product_groups: list[int] = field(default_factory=list)
     already_done: bool = False
 
 
@@ -41,7 +42,9 @@ def fetch_day(client: TcgcsvClient, force: bool = False) -> FetchReport:
     for g in groups:
         gid = g["groupId"]
         products = client.products(gid)
-        if products is not None:
+        if products is None:
+            rep.skipped_product_groups.append(gid)
+        else:
             write_json_gz(day / str(gid) / "products.json.gz", products)
             rep.products += len(products)
         prices = client.prices(gid)

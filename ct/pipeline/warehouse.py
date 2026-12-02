@@ -5,8 +5,9 @@
   complete bronze days (daily or archive), one row per (variant_id, date). Rebuilding whole months makes
   reruns idempotent.
 - variants.parquet: the distinct (variant_id, item_id, variant) across all of price_obs.
-Price rows for products no longer in the catalogue (orphans) are kept, since their history is still useful,
-and counted so the assertions can warn when there are many.
+Price rows of excluded products (digital Code Cards) are dropped, using each daily day's own catalogue and the
+latest catalogue for archive days. Price rows for products no longer in the catalogue (orphans) are kept,
+since their history is still useful, and counted so the assertions can warn when there are many.
 
 usage: python -m ct.pipeline.warehouse 2026-12-01 [2026-12-02 ...]   |   --all
 """
@@ -22,7 +23,7 @@ import pyarrow.parquet as pq
 
 from ct import paths
 from ct.io import read_json_gz
-from ct.sources.pokemon.normalize import to_items, to_price_obs, to_sets
+from ct.sources.pokemon.normalize import classify_kind, item_id, to_items, to_price_obs, to_sets
 
 SETS_SCHEMA = pa.schema([("set_id", pa.string()), ("name", pa.string()), ("code", pa.string()),
                          ("release_date", pa.string()), ("is_supplemental", pa.bool_())])
@@ -63,10 +64,16 @@ def _latest_catalogue_day() -> str | None:
     return days[-1] if days else None
 
 
-def _build_catalogue(rep: SilverReport) -> set[str]:
+def _excluded(day: str) -> set[str]:
+    """item_ids of products the day's catalogue classifies as excluded."""
+    return {item_id(p["productId"]) for f in paths.bronze_dir(day).glob("*/products.json.gz")
+            for p in read_json_gz(f) if classify_kind(p) is None}
+
+
+def _build_catalogue(rep: SilverReport) -> tuple[set[str], set[str]]:
     day = _latest_catalogue_day()
     if day is None:
-        return set()
+        return set(), set()
     d = paths.bronze_dir(day)
     sets = to_sets(read_json_gz(d / "groups.json.gz"))
     products = [p for f in sorted(d.glob("*/products.json.gz")) for p in read_json_gz(f)]
@@ -74,13 +81,16 @@ def _build_catalogue(rep: SilverReport) -> set[str]:
     _write(pa.Table.from_pylist(sets, schema=SETS_SCHEMA), paths.silver_dir() / "sets.parquet")
     _write(pa.Table.from_pylist(items, schema=ITEMS_SCHEMA), paths.silver_dir() / "items.parquet")
     rep.sets, rep.items = len(sets), len(items)
-    return {i["item_id"] for i in items}
+    return {i["item_id"] for i in items}, _excluded(day)
 
 
-def _day_rows(day: str) -> list[dict]:
+def _day_rows(day: str, excluded_default: set[str]) -> list[dict]:
+    excluded = _excluded(day) or excluded_default
     rows: dict[str, dict] = {}
     for f in sorted(paths.bronze_dir(day).glob("*/prices.json.gz")):
         for r in to_price_obs(read_json_gz(f), day):
+            if r["item_id"] in excluded:
+                continue
             for k in FLOATS:
                 if r[k] is not None:
                     r[k] = float(r[k])
@@ -90,13 +100,13 @@ def _day_rows(day: str) -> list[dict]:
 
 def build_silver(dates: list[str]) -> SilverReport:
     rep = SilverReport()
-    known_items = _build_catalogue(rep)
+    known_items, excluded = _build_catalogue(rep)
     wanted = set(dates)
     all_days = complete_days()
     for month in sorted({d[:7] for d in dates}):
         rows = []
         for day in (d for d in all_days if d.startswith(month)):
-            day_rows = _day_rows(day)
+            day_rows = _day_rows(day, excluded)
             rows.extend(day_rows)
             if day in wanted:
                 rep.price_rows += len(day_rows)
@@ -116,6 +126,13 @@ def _build_variants() -> None:
         select variant_id, any_value(item_id) item_id, any_value(variant) variant
         from read_parquet('{glob}') group by variant_id order by variant_id""").fetch_arrow_table()
     _write(tbl, paths.silver_dir() / "variants.parquet")
+
+
+def silver_dates() -> set[str]:
+    if not list(paths.silver_dir().glob("price_obs/*/*.parquet")):
+        return set()
+    glob = (paths.silver_dir() / "price_obs" / "*" / "*.parquet").as_posix()
+    return {r[0] for r in duckdb.sql(f"select distinct date from read_parquet('{glob}')").fetchall()}
 
 
 def main() -> None:

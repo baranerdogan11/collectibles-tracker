@@ -4,6 +4,8 @@ Population: variants with a market price on both days and a previous price of at
 Big move: |ln(today / previous)| > ln 2 (the price doubled or halved).
 Threshold: max(5%, 3 x the 99th percentile of the daily big-move share over the previous 90 days);
 with fewer than 30 such days of history, 5%.
+Coverage: the run also fails when today has fewer than 90% of the previous day's usable market prices
+(non-null and above zero), so a feed that blanks or zeroes prices can't pass by leaving nothing to compare.
 """
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -17,6 +19,7 @@ MULTIPLIER = 3.0
 TRAILING_DAYS = 90
 MIN_HISTORY = 30
 MIN_PRICE = 1.0
+MIN_COVERAGE = 0.90
 
 
 @dataclass
@@ -25,6 +28,8 @@ class DriftResult:
     threshold: float
     failed: bool
     population: int
+    market_count_today: int = 0
+    market_count_prev: int = 0
 
 
 def _con() -> duckdb.DuckDBPyConnection:
@@ -58,4 +63,9 @@ def check_drift(price_date: str, previous_date: str) -> DriftResult:
     if len(shares) >= MIN_HISTORY:
         p99 = con.execute("select quantile_cont(s, 0.99) from (select unnest(?) s)", [shares]).fetchone()[0]
         threshold = max(FLOOR, MULTIPLIER * p99)
-    return DriftResult(share_big_moves=share, threshold=threshold, failed=share > threshold, population=population)
+    count_sql = "select count(*) from price_obs where date = ? and market > 0"
+    today_n = con.execute(count_sql, [price_date]).fetchone()[0]
+    prev_n = con.execute(count_sql, [previous_date]).fetchone()[0]
+    low_coverage = prev_n > 0 and today_n < MIN_COVERAGE * prev_n
+    return DriftResult(share_big_moves=share, threshold=threshold, failed=share > threshold or low_coverage,
+                       population=population, market_count_today=today_n, market_count_prev=prev_n)

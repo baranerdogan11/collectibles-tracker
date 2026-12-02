@@ -36,9 +36,18 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Pull data from R2
         run: aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors
-      - name: Backfill
+      - name: Backfill (exits 1 when more than 10% of days became gaps)
+        id: backfill
         run: python -m ct.pipeline.backfill "${{ inputs.start }}" "${{ inputs.end }}"
-      - name: Rebuild silver for the backfilled months
+      # Bronze and the gap log are safe to keep even after a failure: only days with _SUCCESS count.
+      - name: Push bronze and the gap log to R2
+        if: always()
+        run: |
+          [ -d data/bronze ] && aws s3 sync data/bronze "s3://$R2_BUCKET/data/bronze" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          [ -f data/backfill_gaps.json ] && aws s3 cp data/backfill_gaps.json "s3://$R2_BUCKET/data/backfill_gaps.json" --endpoint-url "$R2_ENDPOINT" --only-show-errors || true
+      - name: Rebuild silver for every month with bronze
         run: python -m ct.pipeline.warehouse --all
-      - name: Push data to R2
-        run: aws s3 sync data/ "s3://$R2_BUCKET/data" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      - name: Assert silver before publishing it
+        run: python -m ct.pipeline.assertions
+      - name: Push silver to R2
+        run: aws s3 sync data/silver "s3://$R2_BUCKET/data/silver" --endpoint-url "$R2_ENDPOINT" --only-show-errors

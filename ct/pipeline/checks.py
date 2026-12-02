@@ -1,7 +1,9 @@
 """Raw-feed gate: is a bronze day complete and plausible before anything is built from it?
 
 Failures stop the run: no `_SUCCESS`; a daily day without groups.json.gz; zero price rows; or fewer than 90%
-of the previous day's price rows (a partial feed). Warning: a group that had prices yesterday has none today.
+of the previous day's price rows (a partial feed); on two consecutive daily days, fewer than 90% of the previous
+day's products (a gutted catalogue would otherwise replace the good one).
+Warning: a group that had prices yesterday has none today.
 """
 from dataclasses import dataclass, field
 
@@ -20,6 +22,10 @@ class GateResult:
 def _price_counts(price_date: str) -> dict[str, int]:
     day = paths.bronze_dir(price_date)
     return {f.parent.name: len(read_json_gz(f)) for f in day.glob("*/prices.json.gz")}
+
+
+def _product_count(price_date: str) -> int:
+    return sum(len(read_json_gz(f)) for f in paths.bronze_dir(price_date).glob("*/products.json.gz"))
 
 
 def day_kind(price_date: str) -> str | None:
@@ -47,6 +53,11 @@ def check_bronze(price_date: str, previous_date: str | None) -> GateResult:
         if prev_total and total < MIN_ROW_RATIO * prev_total:
             res.failures.append(
                 f"{price_date}: {total} price rows is below 90% of {previous_date}'s {prev_total}")
+        if kind == "daily" and day_kind(previous_date) == "daily":
+            n_prod, prev_prod = _product_count(price_date), _product_count(previous_date)
+            if prev_prod and n_prod < MIN_ROW_RATIO * prev_prod:
+                res.failures.append(
+                    f"{price_date}: {n_prod} products is below 90% of {previous_date}'s {prev_prod}")
         for gid in sorted(set(prev) - set(counts), key=int):
             res.warnings.append(f"{price_date}: group {gid} had prices on {previous_date} but no prices today")
     return res

@@ -1,7 +1,7 @@
 name: Update data
 
 # TCGCSV refreshes around 20:00 UTC. GitHub often fires scheduled runs late, so there are three slots; the
-# first that finds a new price date does the work, the others are no-ops (the day's bronze `_SUCCESS` exists).
+# first that finds a new price date does the work, the others are no-ops.
 on:
   schedule:
     - cron: "45 20 * * *"
@@ -16,6 +16,7 @@ concurrency:
 permissions:
   contents: read
   issues: write
+  actions: read
 
 jobs:
   update:
@@ -36,17 +37,21 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Pull data from R2
-        run: aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      - name: Pull silver, status and the last two months of bronze from R2
+        run: |
+          this=$(date -u +%Y-%m); last=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)
+          aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+            --exclude "bronze/*" \
+            --include "bronze/pokemon/tcgcsv/$last-*" --include "bronze/pokemon/tcgcsv/$this-*"
       - name: Run the pipeline
-        id: run
         run: python -m ct.pipeline.run
-      - name: Push data to R2 (only after a good run)
+      # Push order matters: bronze's _SUCCESS marker ends further work on a day, so it lands last.
+      - name: Push silver and status to R2 (only after a good run)
         if: success()
-        run: aws s3 sync data/ "s3://$R2_BUCKET/data" --endpoint-url "$R2_ENDPOINT" --only-show-errors
-      - name: Save the failure count to R2 (data itself is not pushed)
-        if: failure()
-        run: aws s3 cp data/status.json "s3://$R2_BUCKET/data/status.json" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+        run: aws s3 sync data/ "s3://$R2_BUCKET/data" --endpoint-url "$R2_ENDPOINT" --only-show-errors --exclude "bronze/*"
+      - name: Push bronze to R2 (only after a good run)
+        if: success()
+        run: aws s3 sync data/bronze "s3://$R2_BUCKET/data/bronze" --endpoint-url "$R2_ENDPOINT" --only-show-errors
       - name: Upload status report
         if: always()
         uses: actions/upload-artifact@v4
@@ -54,13 +59,14 @@ jobs:
           name: status
           path: data/status.json
           if-no-files-found: warn
+      # Counted from workflow history, so failures outside the pipeline (R2, install) count too.
       - name: Open an issue after two failed runs in a row
         if: failure()
         run: |
-          n=$(jq -r '.consecutive_failures // 0' data/status.json)
+          prev=$(gh run list --workflow update.yml --status completed --limit 1 --json conclusion --jq '.[0].conclusion // ""')
           open=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number --jq 'length')
-          if [ "$n" -ge 2 ] && [ "$open" = "0" ]; then
-            gh issue create --title "$ISSUE_TITLE" --body "The daily pipeline failed $n runs in a row. Latest: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (status report attached as an artifact)."
+          if [ "$prev" = "failure" ] && [ "$open" = "0" ]; then
+            gh issue create --title "$ISSUE_TITLE" --body "The daily pipeline failed two runs in a row. Latest: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (status report attached as an artifact)."
           fi
       - name: Close the issue once a run succeeds
         if: success()

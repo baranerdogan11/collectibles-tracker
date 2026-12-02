@@ -2,7 +2,10 @@
 
 Failures stop the run before anything is published; warnings are reported in status.json.
 """
-from dataclasses import dataclass, field
+import argparse
+import json
+import sys
+from dataclasses import asdict, dataclass, field
 
 import duckdb
 
@@ -57,3 +60,28 @@ def run_assertions(price_date: str) -> AssertionResult:
             msg = f"{name}: {len(rows)} offending row(s), e.g. {rows[0]}"
             (res.failures if severity == "fail" else res.warnings).append(msg)
     return res
+
+
+def latest_silver_date() -> str | None:
+    glob = (paths.silver_dir() / "price_obs" / "*" / "*.parquet").as_posix()
+    if not list(paths.silver_dir().glob("price_obs/*/*.parquet")):
+        return None
+    return duckdb.sql(f"select max(date) from read_parquet('{glob}')").fetchone()[0]
+
+
+def main() -> None:
+    """usage: python -m ct.pipeline.assertions [--date YYYY-MM-DD]
+    Default date: the latest in silver. Exits 1 when any failure check fires."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date")
+    d = ap.parse_args().date or latest_silver_date()
+    if d is None:
+        print("no silver price data")
+        sys.exit(1)
+    res = run_assertions(d)
+    print(json.dumps({"date": d, **asdict(res)}, indent=1))
+    sys.exit(1 if res.failures else 0)
+
+
+if __name__ == "__main__":
+    main()

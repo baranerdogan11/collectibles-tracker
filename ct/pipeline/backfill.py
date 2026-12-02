@@ -3,7 +3,9 @@
 An archive extracts to <date>/<categoryId>/<groupId>/prices, each file the same JSON the prices endpoint
 returns. Only Pokémon (category 3) is kept: bronze_dir(<date>)/<groupId>/prices.json.gz, then `_SUCCESS`
 with content "archive". Archives carry prices only; the catalogue comes from the daily fetch.
-Missing (404) or corrupt days are logged in data/backfill_gaps.json and the backfill moves on.
+Missing (404), corrupt, unreadable or failed (network) days are logged in data/backfill_gaps.json after each
+day and the backfill moves on. The command exits 1 when more than 10% of the attempted days became gaps, so a
+wrong archive-layout assumption can't end green.
 
 usage: python -m ct.pipeline.backfill 2024-02-08 2024-06-30
 """
@@ -11,7 +13,9 @@ import argparse
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import date, timedelta
@@ -25,6 +29,8 @@ from ct.sources.pokemon.tcgcsv import CATEGORY_ID, USER_AGENT
 
 ARCHIVE_URL = "https://tcgcsv.com/archive/tcgplayer/prices-{date}.ppmd.7z"
 FIRST_ARCHIVE = "2024-02-08"
+DOWNLOAD_ATTEMPTS = 3
+MAX_GAP_SHARE = 0.10
 
 
 class ArchiveMissing(Exception):
@@ -35,6 +41,10 @@ class ArchiveCorrupt(Exception):
     pass
 
 
+class NoCategoryFiles(Exception):
+    pass
+
+
 @dataclass
 class BackfillReport:
     days_done: int = 0
@@ -42,16 +52,25 @@ class BackfillReport:
     gaps: list[dict] = field(default_factory=list)
 
 
-def download_archive(day: str, dest: Path) -> Path:
-    r = requests.get(ARCHIVE_URL.format(date=day), headers={"User-Agent": USER_AGENT}, timeout=120, stream=True)
-    if r.status_code == 404:
-        raise ArchiveMissing(day)
-    r.raise_for_status()
+def download_archive(day: str, dest: Path, backoff_s: float = 5.0) -> Path:
+    """Download one day's archive, retrying transient failures; raises ArchiveMissing on 404."""
     out = dest / f"prices-{day}.ppmd.7z"
-    with open(out, "wb") as f:
-        for chunk in r.iter_content(1 << 20):
-            f.write(chunk)
-    return out
+    for attempt in range(DOWNLOAD_ATTEMPTS):
+        try:
+            r = requests.get(ARCHIVE_URL.format(date=day), headers={"User-Agent": USER_AGENT}, timeout=120,
+                             stream=True)
+            if r.status_code == 404:
+                raise ArchiveMissing(day)
+            r.raise_for_status()
+            with open(out, "wb") as f:
+                for chunk in r.iter_content(1 << 20):
+                    f.write(chunk)
+            return out
+        except requests.RequestException:
+            if attempt == DOWNLOAD_ATTEMPTS - 1:
+                raise
+            time.sleep(backoff_s * (attempt + 1))
+    raise AssertionError("unreachable")
 
 
 def run_7z(archive: Path, out_dir: Path) -> Path:
@@ -62,18 +81,28 @@ def run_7z(archive: Path, out_dir: Path) -> Path:
 
 
 def extract_category(extracted_root: Path, price_date: str, category_id: int = CATEGORY_ID) -> int:
-    cat = Path(extracted_root) / price_date / str(category_id)
+    """Copy one category's price files to bronze. Accepts <root>/<date>/<cat>/<gid>/prices or, without the date
+    folder, <root>/<cat>/<gid>/prices (also `prices.json`)."""
+    root = Path(extracted_root)
+    base = root / price_date if (root / price_date).is_dir() else root
+    files = sorted(base.glob(f"{category_id}/*/prices")) + sorted(base.glob(f"{category_id}/*/prices.json"))
+    if not files:
+        raise NoCategoryFiles(f"{price_date}: no category {category_id} price files under {base}")
     day = paths.bronze_dir(price_date)
-    n = 0
-    for f in sorted(cat.glob("*/prices")):
-        body = json.loads(f.read_text())
+    parsed = []
+    for f in files:
+        try:
+            body = json.loads(f.read_bytes())
+        except (ValueError, UnicodeDecodeError) as e:
+            raise ArchiveCorrupt(f"{f}: {e}") from e
         results = body.get("results") if isinstance(body, dict) else body
-        if not results:
-            continue
-        write_json_gz(day / f.parent.name / "prices.json.gz", results)
-        n += 1
-    if n == 0:
-        raise ArchiveCorrupt(f"{price_date}: no category {category_id} prices in archive")
+        if results:
+            parsed.append((f.parent.name, results))
+    if not parsed:
+        raise ArchiveCorrupt(f"{price_date}: category {category_id} price files are all empty")
+    for gid, results in parsed:
+        write_json_gz(day / gid / "prices.json.gz", results)
+    n = len(parsed)
     write_text_atomic(day / "_SUCCESS", "archive")
     return n
 
@@ -110,14 +139,27 @@ def backfill(start: str, end: str, download: Callable = download_archive, extrac
             extract_category(work / "x", day)
             rep.days_done += 1
         except ArchiveMissing:
-            rep.gaps.append({"date": day, "reason": "missing"})
+            _gap(rep, day, "missing")
         except ArchiveCorrupt:
-            rep.gaps.append({"date": day, "reason": "corrupt"})
+            _gap(rep, day, "corrupt")
+        except NoCategoryFiles:
+            _gap(rep, day, "no_category_files")
+        except (requests.RequestException, OSError):
+            _gap(rep, day, "error")
         finally:
             shutil.rmtree(work, ignore_errors=True)
-    if rep.gaps:
-        _record_gaps(rep.gaps)
     return rep
+
+
+def _gap(rep: BackfillReport, day: str, reason: str) -> None:
+    gap = {"date": day, "reason": reason}
+    rep.gaps.append(gap)
+    _record_gaps([gap])  # written per day, so a crash later never loses earlier gaps
+
+
+def exit_code(rep) -> int:
+    attempted = rep.days_done + len(rep.gaps)
+    return 1 if attempted and len(rep.gaps) > MAX_GAP_SHARE * attempted else 0
 
 
 def main() -> None:
@@ -125,7 +167,9 @@ def main() -> None:
     ap.add_argument("start")
     ap.add_argument("end")
     a = ap.parse_args()
-    print(json.dumps(asdict(backfill(a.start, a.end))))
+    rep = backfill(a.start, a.end)
+    print(json.dumps(asdict(rep)))
+    sys.exit(exit_code(rep))
 
 
 if __name__ == "__main__":
