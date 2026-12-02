@@ -47,6 +47,8 @@ jobs:
         id: backfill
         run: python -m ct.pipeline.backfill "${{ inputs.start }}" "${{ inputs.end }}"
       # Bronze and the gap log are safe to keep even after a failure: only days with _SUCCESS count.
+      - name: Fetch today's catalogue (archives hold prices only; silver takes sets and items from a daily day)
+        run: python -m ct.pipeline.fetch
       - name: Push bronze and the gap log to R2
         if: always()
         run: |
