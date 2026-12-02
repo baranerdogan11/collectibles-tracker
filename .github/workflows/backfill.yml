@@ -46,6 +46,9 @@ jobs:
       - name: Backfill (exits 1 when more than 10% of days became gaps)
         id: backfill
         run: python -m ct.pipeline.backfill "${{ inputs.start }}" "${{ inputs.end }}"
+      - name: Disk usage (diagnostics)
+        if: always()
+        run: df -h . && du -sh data 2>/dev/null || true
       - name: Fetch today's catalogue (archives hold prices only; silver takes sets and items from a daily day)
         run: python -m ct.pipeline.fetch
       # Bronze and the gap log are safe to keep even after a failure: only days with _SUCCESS count.

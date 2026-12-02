@@ -171,3 +171,13 @@ def test_product_skips_reported(data_dir):
 
 def _unused():  # keep write_json_gz import referenced for helpers that may need it
     return write_json_gz
+
+
+def test_gap_reason_detail_logged_to_stderr(data_dir, capsys):
+    def dl(d, dest):
+        if d == "2024-02-09":
+            raise OSError(28, "No space left on device")
+        return _dl(d, dest)
+    backfill("2024-02-08", "2024-02-09", download=dl, extract=_extract_from(ARCHIVE / "2024-02-08"))
+    err = capsys.readouterr().err
+    assert "2024-02-09" in err and "error" in err and "No space left on device" in err

@@ -138,20 +138,22 @@ def backfill(start: str, end: str, download: Callable = download_archive, extrac
             extract(archive, work / "x")
             extract_category(work / "x", day)
             rep.days_done += 1
-        except ArchiveMissing:
-            _gap(rep, day, "missing")
-        except ArchiveCorrupt:
-            _gap(rep, day, "corrupt")
-        except NoCategoryFiles:
-            _gap(rep, day, "no_category_files")
-        except (requests.RequestException, OSError):
-            _gap(rep, day, "error")
+        except ArchiveMissing as e:
+            _gap(rep, day, "missing", e)
+        except ArchiveCorrupt as e:
+            _gap(rep, day, "corrupt", e)
+        except NoCategoryFiles as e:
+            _gap(rep, day, "no_category_files", e)
+        except (requests.RequestException, OSError) as e:
+            _gap(rep, day, "error", e)
         finally:
             shutil.rmtree(work, ignore_errors=True)
     return rep
 
 
-def _gap(rep: BackfillReport, day: str, reason: str) -> None:
+def _gap(rep: BackfillReport, day: str, reason: str, exc: BaseException | None = None) -> None:
+    print(f"gap {day} {reason}: {type(exc).__name__ if exc else ''} {str(exc)[:300] if exc else ''}",
+          file=sys.stderr, flush=True)
     gap = {"date": day, "reason": reason}
     rep.gaps.append(gap)
     _record_gaps([gap])  # written per day, so a crash later never loses earlier gaps
