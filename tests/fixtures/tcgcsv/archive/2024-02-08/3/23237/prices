@@ -1,0 +1,9 @@
+{"totalItems": 7, "success": true, "errors": [], "results": [
+ {"productId": 502552, "lowPrice": 0.05, "midPrice": 0.2, "highPrice": 4.99, "marketPrice": 0.15, "directLowPrice": null, "subTypeName": "Normal"},
+ {"productId": 502552, "lowPrice": 0.25, "midPrice": 0.5, "highPrice": 5.0, "marketPrice": 0.45, "directLowPrice": null, "subTypeName": "Reverse Holofoil"},
+ {"productId": 502558, "lowPrice": 3.5, "midPrice": 5.25, "highPrice": 30.0, "marketPrice": 4.9, "directLowPrice": 4.5, "subTypeName": "Holofoil"},
+ {"productId": 516566, "lowPrice": 18.0, "midPrice": 24.0, "highPrice": 80.0, "marketPrice": 22.4, "directLowPrice": null, "subTypeName": "Holofoil"},
+ {"productId": 516997, "lowPrice": 22.0, "midPrice": 30.0, "highPrice": 75.0, "marketPrice": null, "directLowPrice": null, "subTypeName": "Holofoil"},
+ {"productId": 501999, "lowPrice": 160.0, "midPrice": 190.0, "highPrice": 400.0, "marketPrice": 182.5, "directLowPrice": null, "subTypeName": "Normal"},
+ {"productId": 502000, "lowPrice": 52.0, "midPrice": 60.0, "highPrice": 120.0, "marketPrice": 58.3, "directLowPrice": null, "subTypeName": "Normal"}
+]}

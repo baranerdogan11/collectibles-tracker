@@ -1,0 +1,76 @@
+name: Update data
+
+# TCGCSV refreshes around 20:00 UTC. GitHub often fires scheduled runs late, so there are three slots; the
+# first that finds a new price date does the work, the others are no-ops.
+on:
+  schedule:
+    - cron: "45 20 * * *"
+    - cron: "30 21 * * *"
+    - cron: "30 22 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      GH_TOKEN: ${{ github.token }}
+      ISSUE_TITLE: Data updates are failing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Pull silver, status and the last two months of bronze from R2
+        run: |
+          this=$(date -u +%Y-%m); last=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)
+          aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+            --exclude "bronze/*" \
+            --include "bronze/pokemon/tcgcsv/$last-*" --include "bronze/pokemon/tcgcsv/$this-*"
+      - name: Run the pipeline
+        run: python -m ct.pipeline.run
+      # Push order matters: bronze's _SUCCESS marker ends further work on a day, so it lands last.
+      - name: Push silver and status to R2 (only after a good run)
+        if: success()
+        run: aws s3 sync data/ "s3://$R2_BUCKET/data" --endpoint-url "$R2_ENDPOINT" --only-show-errors --exclude "bronze/*"
+      - name: Push bronze to R2 (only after a good run)
+        if: success()
+        run: aws s3 sync data/bronze "s3://$R2_BUCKET/data/bronze" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      - name: Upload status report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: status
+          path: data/status.json
+          if-no-files-found: warn
+      # Counted from workflow history, so failures outside the pipeline (R2, install) count too.
+      - name: Open an issue after two failed runs in a row
+        if: failure()
+        run: |
+          prev=$(gh run list --workflow update.yml --status completed --limit 1 --json conclusion --jq '.[0].conclusion // ""')
+          open=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number --jq 'length')
+          if [ "$prev" = "failure" ] && [ "$open" = "0" ]; then
+            gh issue create --title "$ISSUE_TITLE" --body "The daily pipeline failed two runs in a row. Latest: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (status report attached as an artifact)."
+          fi
+      - name: Close the issue once a run succeeds
+        if: success()
+        run: |
+          for n in $(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Fixed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done

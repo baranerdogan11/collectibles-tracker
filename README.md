@@ -1,5 +1,18 @@
 # collectibles-tracker
 
 Portfolio tracker and price forecasts for collectibles, starting with Pokémon TCG (singles and sealed products).
+Track what you own, see what it is worth today and how prices move, and get a "sell now or hold?" forecast.
 
-See `docs/` for the architecture decision record and design.
+- Architecture: [`docs/adr/ADR-001-architecture.md`](docs/adr/ADR-001-architecture.md)
+- Design: [`docs/design/2026-12-02-collectibles-tracker-design.md`](docs/design/2026-12-02-collectibles-tracker-design.md)
+- Warehouse schema: [`docs/SCHEMA.md`](docs/SCHEMA.md)
+
+## Develop
+
+```bash
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
+ruff check . && pytest -q
+```
+
+Pipeline data lives under `data/` (git-ignored); set `CT_DATA_DIR` to put it elsewhere.
