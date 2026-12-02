@@ -1,0 +1,42 @@
+name: Backfill price history
+
+# Manual: downloads TCGCSV daily archives for a date range into bronze, rebuilds silver for those dates and
+# syncs data/ back to R2. Run in chunks (about 120 days) so a job stays well inside the runner's time and disk.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First date (YYYY-MM-DD, not before 2024-02-08)"
+        required: true
+      end:
+        description: "Last date (YYYY-MM-DD)"
+        required: true
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full
+      - run: pip install -r requirements.txt
+      - name: Pull data from R2
+        run: aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      - name: Backfill
+        run: python -m ct.pipeline.backfill "${{ inputs.start }}" "${{ inputs.end }}"
+      - name: Push data to R2
+        run: aws s3 sync data/ "s3://$R2_BUCKET/data" --endpoint-url "$R2_ENDPOINT" --only-show-errors
