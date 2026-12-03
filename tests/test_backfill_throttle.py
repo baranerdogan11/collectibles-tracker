@@ -34,3 +34,10 @@ def test_backfill_pauses_between_downloads(data_dir, monkeypatch):
         raise bf.ArchiveMissing(d)
     bf.backfill("2024-02-08", "2024-02-10", download=dl)
     assert slept == [bf.ARCHIVE_PAUSE_S] * 2
+
+
+def test_force_redownloads_existing_days(data_dir):
+    from tests.test_backfill import fake_download, fake_extract
+    bf.backfill("2024-02-08", "2024-02-09", download=fake_download(), extract=fake_extract())
+    rep = bf.backfill("2024-02-08", "2024-02-09", download=fake_download(), extract=fake_extract(), force=True)
+    assert rep.days_done == 2 and rep.days_skipped_existing == 0

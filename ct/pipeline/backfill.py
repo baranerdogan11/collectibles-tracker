@@ -138,7 +138,9 @@ def _record_gaps(gaps: list[dict]) -> None:
     write_text_atomic(path, json.dumps(sorted(by_date.values(), key=lambda g: g["date"]), indent=1))
 
 
-def backfill(start: str, end: str, download: Callable = download_archive, extract: Callable = run_7z) -> BackfillReport:
+def backfill(start: str, end: str, download: Callable = download_archive, extract: Callable = run_7z,
+             force: bool = False) -> BackfillReport:
+    """force=True re-downloads days that already have _SUCCESS (repairs days whose upload was cut short)."""
     if start < FIRST_ARCHIVE:
         raise ValueError(f"archives start on {FIRST_ARCHIVE}")
     if end < start:
@@ -146,7 +148,7 @@ def backfill(start: str, end: str, download: Callable = download_archive, extrac
     rep = BackfillReport()
     downloaded = 0
     for day in _days(start, end):
-        if (paths.bronze_dir(day) / "_SUCCESS").exists():
+        if not force and (paths.bronze_dir(day) / "_SUCCESS").exists():
             rep.days_skipped_existing += 1
             continue
         if downloaded:
@@ -188,8 +190,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("start")
     ap.add_argument("end")
+    ap.add_argument("--force", action="store_true", help="re-download days that already have _SUCCESS")
     a = ap.parse_args()
-    rep = backfill(a.start, a.end)
+    rep = backfill(a.start, a.end, force=a.force)
     print(json.dumps(asdict(rep)))
     sys.exit(exit_code(rep))
 

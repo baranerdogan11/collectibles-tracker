@@ -29,6 +29,9 @@ jobs:
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       GH_TOKEN: ${{ github.token }}
+      # R2 answers bursts of PUTs with 503 ServiceUnavailable; adaptive retries back off and retry them.
+      AWS_RETRY_MODE: adaptive
+      AWS_MAX_ATTEMPTS: "10"
       ISSUE_TITLE: Data updates are failing
     steps:
       - uses: actions/checkout@v4
