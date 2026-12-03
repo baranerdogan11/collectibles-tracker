@@ -29,4 +29,17 @@ print(duckdb.sql("""
   order by p.date desc limit 10"""))
 ```
 
-Real-data counts (sets, items, variants, rows, archive gaps) are filled in after the first backfill.
+## Real data (full backfill, finished 2026-12-03)
+
+| | |
+|---|---|
+| Price history | 2024-02-08 (first TCGCSV archive) to today, every day |
+| Archive gaps | none: all 1,028 days from 2024-02-08 to 2026-12-01 loaded, `backfill_gaps.json` is empty |
+| Catalogue (2026-12-02) | 222 sets, 31,827 items |
+| Price rows | about 37k to 45k per day; a 120-day chunk rebuilds about 5.1M to 5.5M rows across its months |
+| Orphan rows | grow the further back you go (754 in Oct to Dec 2026, about 14.7k in Oct 2024 to Feb 2025): cards dropped from the catalogue keep their history |
+| Assertion warnings | `low_le_market_le_high`: about 3.5k rows where TCGplayer's market price falls outside its own low/high band. Kept as reported, flagged rather than fixed |
+
+The backfill ran in 120-day chunks (`backfill.yml`, about 40 to 60 minutes each). TCGCSV's archive host rate
+limits with HTTP 429 and R2 throttles bursts of uploads with 503; both are retried, see `ct/pipeline/backfill.py`
+and the workflow.
