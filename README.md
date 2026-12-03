@@ -7,6 +7,9 @@ Track what you own, see what it is worth today and how prices move, and get a "s
 - Design: [`docs/design/2026-12-02-collectibles-tracker-design.md`](docs/design/2026-12-02-collectibles-tracker-design.md)
 - Warehouse schema: [`docs/SCHEMA.md`](docs/SCHEMA.md)
 
+Data: daily TCGplayer prices for every Pokémon card and sealed product since 2024-02-08 (via TCGCSV), with no
+missing days, refreshed every day by `update.yml`. Counts are in [`docs/SCHEMA.md`](docs/SCHEMA.md#real-data-full-backfill-finished-2026-12-03).
+
 ## Develop
 
 ```bash

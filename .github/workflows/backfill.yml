@@ -1,6 +1,6 @@
 name: Backfill price history
 
-# Manual: downloads TCGCSV daily archives for a date range into bronze, rebuilds silver for those dates and
+# Manual: downloads TCGCSV daily archives for a date range into bronze, rebuilds silver for the months it touches and
 # syncs data/ back to R2. Run in chunks (about 120 days) so a job stays well inside the runner's time and disk.
 on:
   workflow_dispatch:
@@ -11,6 +11,10 @@ on:
       end:
         description: "Last date (YYYY-MM-DD)"
         required: true
+      force:
+        description: "Re-download days already in bronze (repairs a day whose upload was cut short)"
+        type: boolean
+        default: false
 
 concurrency:
   group: data
@@ -26,26 +30,57 @@ jobs:
       AWS_DEFAULT_REGION: auto
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      # R2 answers bursts of PUTs with 503 ServiceUnavailable; adaptive retries back off and retry them.
+      AWS_RETRY_MODE: adaptive
+      AWS_MAX_ATTEMPTS: "10"
     steps:
       - uses: actions/checkout@v4
+      - name: Trim stray whitespace from the R2 secrets
+        run: |
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET; do
+            t=$(printf '%s' "${!v}" | tr -d '[:space:]')
+            [ "$v" = R2_BUCKET ] || echo "::add-mask::$t"
+            echo "$v=$t" >> "$GITHUB_ENV"
+          done
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full
       - run: pip install -r requirements.txt
-      - name: Pull data from R2
-        run: aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      # Only the months this run touches, plus the last two (they hold the latest daily catalogue). Pulling the
+      # whole bucket grew past 10 minutes and is not needed: silver is rebuilt month by month.
+      - name: Pull silver and the bronze months this run needs from R2
+        run: |
+          inc=()
+          m=$(date -u -d "${{ inputs.start }}" +%Y-%m-01); endm=$(date -u -d "${{ inputs.end }}" +%Y-%m-01)
+          while [[ ! "$m" > "$endm" ]]; do inc+=(--include "bronze/pokemon/tcgcsv/${m:0:7}-*"); m=$(date -u -d "$m +1 month" +%F); done
+          this=$(date -u +%Y-%m); last=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)
+          inc+=(--include "bronze/pokemon/tcgcsv/$last-*" --include "bronze/pokemon/tcgcsv/$this-*")
+          aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors --exclude "bronze/*" "${inc[@]}"
       - name: Backfill (exits 1 when more than 10% of days became gaps)
         id: backfill
-        run: python -m ct.pipeline.backfill "${{ inputs.start }}" "${{ inputs.end }}"
-      # Bronze and the gap log are safe to keep even after a failure: only days with _SUCCESS count.
+        run: python -m ct.pipeline.backfill "${{ inputs.start }}" "${{ inputs.end }}" ${{ inputs.force && '--force' || '' }}
+      - name: Disk usage (diagnostics)
+        if: always()
+        run: df -h . && du -sh data 2>/dev/null || true
+      - name: Fetch today's catalogue (archives hold prices only; silver takes sets and items from a daily day)
+        run: python -m ct.pipeline.fetch
+      # Bronze and the gap log are safe to keep even after a failure: only days with _SUCCESS count, and the
+      # _SUCCESS markers are pushed last, so a cut-short upload never marks a half-uploaded day complete.
       - name: Push bronze and the gap log to R2
         if: always()
         run: |
-          [ -d data/bronze ] && aws s3 sync data/bronze "s3://$R2_BUCKET/data/bronze" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          [ -d data/bronze ] || exit 0
+          for i in 1 2 3; do
+            aws s3 sync data/bronze "s3://$R2_BUCKET/data/bronze" --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+              --exclude "*/_SUCCESS" && break
+            [ $i = 3 ] && exit 1; sleep 30
+          done
+          aws s3 sync data/bronze "s3://$R2_BUCKET/data/bronze" --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+            --exclude "*" --include "*/_SUCCESS"
           [ -f data/backfill_gaps.json ] && aws s3 cp data/backfill_gaps.json "s3://$R2_BUCKET/data/backfill_gaps.json" --endpoint-url "$R2_ENDPOINT" --only-show-errors || true
-      - name: Rebuild silver for every month with bronze
+      - name: Rebuild silver for the pulled months
         run: python -m ct.pipeline.warehouse --all
       - name: Assert silver before publishing it
         run: python -m ct.pipeline.assertions
