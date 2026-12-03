@@ -1,0 +1,53 @@
+name: Train forecast model
+
+# Manual for now: runs the backtest (writes the model card), then fits the live models on all history, and pushes
+# data/models/ to R2. A weekly schedule and nightly scoring arrive with Feature 2 PR 3. It needs the momentum and
+# volatility features in ct/model/features.py to be written first.
+on:
+  workflow_dispatch:
+    inputs:
+      cutoffs:
+        description: "Monthly cut-offs per horizon in the backtest"
+        default: "12"
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_RETRY_MODE: adaptive
+      AWS_MAX_ATTEMPTS: "10"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trim stray whitespace from the R2 secrets
+        run: |
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET; do
+            t=$(printf '%s' "${!v}" | tr -d '[:space:]')
+            [ "$v" = R2_BUCKET ] || echo "::add-mask::$t"
+            echo "$v=$t" >> "$GITHUB_ENV"
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Pull silver from R2 (the model only reads silver)
+        run: aws s3 sync "s3://$R2_BUCKET/data/silver" data/silver --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      - name: Backtest against the simple guesses (writes the model card)
+        run: python -m ct.model.backtest --cutoffs "${{ inputs.cutoffs }}"
+      - name: Fit the live models on all history
+        run: python -m ct.model.train
+      - name: Show the model card
+        if: always()
+        run: cat data/models/model_card.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Push models and the model card to R2
+        run: aws s3 sync data/models "s3://$R2_BUCKET/data/models" --endpoint-url "$R2_ENDPOINT" --only-show-errors
