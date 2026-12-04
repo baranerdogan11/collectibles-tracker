@@ -86,7 +86,15 @@ def momentum_volatility(panel: pd.DataFrame) -> pd.DataFrame:
 
     Do not change any existing column or the row order.
     """
-    raise NotImplementedError("Baran's piece: see docs/learning/your-piece-momentum-volatility.md")
+    out = panel.copy()
+    log_price = np.log(out["market"].where(out["market"] > 0))
+    by_variant = log_price.groupby(out["variant_id"])
+    for n in MOMENTUM_WINDOWS:
+        out[f"mom_{n}"] = log_price - by_variant.shift(n)
+    daily_return = log_price - by_variant.shift(1)
+    out[f"vol_{VOL_WINDOW}"] = (daily_return.groupby(out["variant_id"]).rolling(VOL_WINDOW).std()
+                                .reset_index(level=0, drop=True))
+    return out
 
 
 def add_market_features(panel: pd.DataFrame) -> pd.DataFrame:
