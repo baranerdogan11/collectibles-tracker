@@ -1,9 +1,11 @@
 name: Train forecast model
 
-# Manual for now: runs the backtest (writes the model card), then fits the live models on all history, and pushes
-# data/models/ to R2. A weekly schedule and nightly scoring arrive with Feature 2 PR 3. It needs the momentum and
-# volatility features in ct/model/features.py to be written first.
+# Weekly (Sunday 06:00 UTC, clear of the nightly update) and on demand: runs the backtest (writes the model card),
+# then fits the live models on all history, and pushes data/models/ to R2. The nightly update.yml pulls the models
+# and writes forecasts and readings with them.
 on:
+  schedule:
+    - cron: "0 6 * * 0"
   workflow_dispatch:
     inputs:
       cutoffs:
@@ -43,11 +45,11 @@ jobs:
       - name: Pull silver from R2 (the model only reads silver)
         run: aws s3 sync "s3://$R2_BUCKET/data/silver" data/silver --endpoint-url "$R2_ENDPOINT" --only-show-errors
       - name: Backtest against the simple guesses (writes the model card)
-        run: python -m ct.model.backtest --cutoffs "${{ inputs.cutoffs }}"
+        run: python -m ct.model.backtest --cutoffs "${{ inputs.cutoffs || '12' }}"
       - name: Fit the live models on all history
         run: python -m ct.model.train
       - name: Show the model card
         if: always()
-        run: cat data/models/model_card.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat data/models/model_card.md | tee -a "$GITHUB_STEP_SUMMARY" || true
       - name: Push models and the model card to R2
         run: aws s3 sync data/models "s3://$R2_BUCKET/data/models" --endpoint-url "$R2_ENDPOINT" --only-show-errors
