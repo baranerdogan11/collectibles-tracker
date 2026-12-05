@@ -55,19 +55,27 @@ jobs:
             --include "bronze/pokemon/tcgcsv/$last-*" --include "bronze/pokemon/tcgcsv/$this-*"
       - name: Run the pipeline
         run: python -m ct.pipeline.run
-      # Forecasts and readings into data/gold/, once a model is live (train.yml writes data/models/registry.json).
-      # A failure here must not hold back the day's prices, so it is reported but does not fail the run.
-      - name: Forecasts and readings (once a model is live)
-        if: success() && hashFiles('data/models/registry.json') != ''
-        continue-on-error: true
-        run: python -m ct.model.score
       # Push order matters: bronze's _SUCCESS marker ends further work on a day, so it lands last.
-      - name: Push silver, gold and status to R2 (only after a good run)
+      - name: Push silver and status to R2 (only after a good run)
         if: success()
-        run: aws s3 sync data/ "s3://$R2_BUCKET/data" --endpoint-url "$R2_ENDPOINT" --only-show-errors --exclude "bronze/*"
+        run: |
+          aws s3 sync data/ "s3://$R2_BUCKET/data" --endpoint-url "$R2_ENDPOINT" --only-show-errors \
+            --exclude "bronze/*" --exclude "gold/*" --exclude "models/*"
       - name: Push bronze to R2 (only after a good run)
         if: success()
         run: aws s3 sync data/bronze "s3://$R2_BUCKET/data/bronze" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      # Forecasts and readings into data/gold/, once a model is live (train.yml writes data/models/registry.json).
+      # They run after the day's prices are safely in R2, so a failure here can never hold the prices back.
+      # /usr/bin/time -v prints the peak memory to the log.
+      - name: Forecasts and readings (once a model is live)
+        id: score
+        if: success() && hashFiles('data/models/registry.json') != ''
+        continue-on-error: true
+        timeout-minutes: 30
+        run: /usr/bin/time -v python -m ct.model.score
+      - name: Push gold to R2
+        if: success() && steps.score.outcome == 'success'
+        run: aws s3 sync data/gold "s3://$R2_BUCKET/data/gold" --endpoint-url "$R2_ENDPOINT" --only-show-errors
       - name: Upload status report
         if: always()
         uses: actions/upload-artifact@v4

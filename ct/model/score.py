@@ -1,6 +1,6 @@
 """Nightly scoring: forecasts and readings for the latest day, written as gold tables.
 
-1. build the features from silver (features.py)
+1. build the features from silver (features.py), from the last LOOKBACK_DAYS days only
 2. if a model is live (data/models/registry.json): forecast every eligible variant on the latest day for 30 and
    90 days. Variants in a group the model card marked NO-GO or TOO-FEW get status "not_enough_signal", no numbers.
    Prices are given both as log returns (p10/p50/p90) and in dollars (price_p10/50/90).
@@ -55,8 +55,12 @@ def _write(df: pd.DataFrame, table: str, day: str) -> None:
     tmp.replace(out / "data.parquet")
 
 
+# Nightly scoring only needs recent history: 90 days of momentum, 90 days of usual range, a year of big moves.
+LOOKBACK_DAYS = 400
+
+
 def run(panel: pd.DataFrame | None = None) -> dict:
-    panel = build_features() if panel is None else panel
+    panel = build_features(lookback_days=LOOKBACK_DAYS) if panel is None else panel
     day = panel["date"].max()
     today = panel[panel["date"] == day]
     mdir = train.models_dir()

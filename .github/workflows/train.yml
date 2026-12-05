@@ -45,9 +45,9 @@ jobs:
       - name: Pull silver from R2 (the model only reads silver)
         run: aws s3 sync "s3://$R2_BUCKET/data/silver" data/silver --endpoint-url "$R2_ENDPOINT" --only-show-errors
       - name: Backtest against the simple guesses (writes the model card)
-        run: python -m ct.model.backtest --cutoffs "${{ inputs.cutoffs || '12' }}"
+        run: /usr/bin/time -v python -m ct.model.backtest --cutoffs "${{ inputs.cutoffs || '12' }}"
       - name: Fit the live models on all history
-        run: python -m ct.model.train
+        run: /usr/bin/time -v python -m ct.model.train
       - name: Show the model card
         if: always()
         run: cat data/models/model_card.md | tee -a "$GITHUB_STEP_SUMMARY" || true
