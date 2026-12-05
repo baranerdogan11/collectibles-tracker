@@ -32,11 +32,14 @@ def test_trend_is_judged_against_normal_wobble(mom, vol, label):
     assert interpret.trend_label(mom, vol) == label
 
 
-@pytest.mark.parametrize("pos,p50,s", [(0.2, 0.08, "good_time_to_offer"), (0.5, 0.0, "fair_price"),
-                                       (0.9, 0.08, "pull_back"), (0.5, -0.1, "pull_back"),
-                                       (0.2, np.nan, "not_enough_signal")])
-def test_suggestion_rules(pos, p50, s):
-    assert interpret.suggest(pos, p50, interpret.DEFAULT_CUTOFFS) == s
+@pytest.mark.parametrize("pos,p50,vol,s", [(0.2, 0.08, 0.01, "good_time_to_offer"), (0.5, 0.0, 0.01, "fair_price"),
+                                           (0.9, 0.08, 0.01, "fair_price"),    # near the top, not above: fine
+                                           (1.2, 0.0, 0.01, "pull_back"),      # above its usual range
+                                           (0.5, -0.1, 0.01, "pull_back"),     # drop bigger than the wobble
+                                           (0.5, -0.05, 0.03, "fair_price"),   # same size as a normal wobble
+                                           (0.2, np.nan, 0.01, "not_enough_signal")])
+def test_suggestion_rules(pos, p50, vol, s):
+    assert interpret.suggest(pos, p50, interpret.DEFAULT_CUTOFFS, vol) == s
 
 
 def test_readings_without_a_model_give_the_free_lines():
