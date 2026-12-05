@@ -27,17 +27,21 @@ MIN_PRICE = 5.0
 SET_MOMENTUM_WINDOW = 30
 
 
-def load_prices() -> pd.DataFrame:
+def load_prices(lookback_days: int | None = None) -> pd.DataFrame:
     """Daily market, low and high per variant, with kind, rarity, set and release date.
 
     Variants that never reached MIN_PRICE are left out: they can never be eligible and they are most of the rows.
     Orphans (items no longer in the catalogue) keep their prices; their attributes are null.
+    lookback_days keeps only the last N days (nightly scoring needs about a year, not all history).
     """
     s = paths.silver_dir()
+    obs = (s / "price_obs/*/*.parquet").as_posix()
+    last_day = f"(select max(cast(date as date)) from read_parquet('{obs}'))"
+    recent = "" if lookback_days is None else f" where cast(date as date) > {last_day} - {int(lookback_days)}"
     con = duckdb.connect()
     df = con.execute(f"""
         with p as (select variant_id, item_id, cast(date as date) date, market, low, high
-                   from read_parquet('{(s / "price_obs/*/*.parquet").as_posix()}')),
+                   from read_parquet('{obs}'){recent}),
              keep as (select variant_id from p group by 1 having max(market) >= {MIN_PRICE})
         select p.*, i.kind, i.rarity, i.set_id, cast(nullif(st.release_date, '') as date) release_date
         from p join keep using (variant_id)
@@ -64,12 +68,16 @@ def daily_panel(prices: pd.DataFrame) -> pd.DataFrame:
         "date": np.concatenate([pd.date_range(a, b, freq="D").to_numpy() for a, b in zip(span["min"], span["max"],
                                                                                          strict=True)]),
     })
-    out = idx.merge(p, on=["variant_id", "date"], how="left")
-    moving = [c for c in ("market", "low", "high") if c in out]
+    # Static columns are joined once per variant (its last known values) instead of filled down millions of rows.
+    static = [c for c in ("item_id", "kind", "rarity", "set_id", "release_date") if c in p]
+    moving = [c for c in ("market", "low", "high") if c in p]
+    out = idx.merge(p[["variant_id", "date", *moving]], on=["variant_id", "date"], how="left")
+    del idx
     out[moving] = out.groupby("variant_id")[moving].ffill(limit=MAX_FILL_DAYS)
-    static = [c for c in ("item_id", "kind", "rarity", "set_id", "release_date") if c in out]
-    out[static] = out.groupby("variant_id")[static].ffill().astype(out[static].dtypes.to_dict())
-    return out.dropna(subset=["market"]).reset_index(drop=True)
+    out = out.dropna(subset=["market"])
+    if static:
+        out = out.join(p.groupby("variant_id")[static].last(), on="variant_id")
+    return out.reset_index(drop=True)
 
 
 def momentum_volatility(panel: pd.DataFrame) -> pd.DataFrame:
@@ -86,7 +94,7 @@ def momentum_volatility(panel: pd.DataFrame) -> pd.DataFrame:
 
     Do not change any existing column or the row order.
     """
-    out = panel.copy()
+    out = panel.copy(deep=False)
     log_price = np.log(out["market"].where(out["market"] > 0))
     by_variant = log_price.groupby(out["variant_id"])
     for n in MOMENTUM_WINDOWS:
@@ -99,7 +107,7 @@ def momentum_volatility(panel: pd.DataFrame) -> pd.DataFrame:
 
 def add_market_features(panel: pd.DataFrame) -> pd.DataFrame:
     """log_price, spread (listing low-to-high gap as a share of market) and set_age_days."""
-    out = panel.copy()
+    out = panel.copy(deep=False)
     out["log_price"] = np.log(out["market"].where(out["market"] > 0))
     out["spread"] = (out["high"] - out["low"]) / out["market"].where(out["market"] > 0)
     out["set_age_days"] = (out["date"] - out["release_date"]).dt.days
@@ -108,7 +116,7 @@ def add_market_features(panel: pd.DataFrame) -> pd.DataFrame:
 
 def add_set_momentum(panel: pd.DataFrame) -> pd.DataFrame:
     """set_mom_30: the median mom_30 of every variant in the same set on the same day (needs mom_30)."""
-    out = panel.copy()
+    out = panel.copy(deep=False)
     out["set_mom_30"] = out.groupby(["set_id", "date"])["mom_30"].transform("median")
     return out
 
@@ -119,7 +127,7 @@ def add_targets(panel: pd.DataFrame) -> pd.DataFrame:
     Rows are days only where the series is unbroken, so a target whose window crosses a long gap is dropped:
     the row H rows later must be exactly H days later.
     """
-    out = panel.copy()
+    out = panel.copy(deep=False)
     g = out.groupby("variant_id")
     for h in HORIZONS:
         later = g["market"].shift(-h)
@@ -130,16 +138,28 @@ def add_targets(panel: pd.DataFrame) -> pd.DataFrame:
 
 def mark_eligible(panel: pd.DataFrame) -> pd.DataFrame:
     """eligible: the variant has at least MIN_HISTORY_DAYS of history up to this day, and market >= MIN_PRICE."""
-    out = panel.copy()
+    out = panel.copy(deep=False)
     history = out.groupby("variant_id").cumcount() + 1
     out["eligible"] = (history >= MIN_HISTORY_DAYS) & (out["market"] >= MIN_PRICE)
     return out
 
 
-def build_features(prices: pd.DataFrame | None = None) -> pd.DataFrame:
-    df = daily_panel(load_prices() if prices is None else prices)
-    df = momentum_volatility(df)
-    df = add_market_features(df)
-    df = add_set_momentum(df)
-    df = add_targets(df)
+# Derived numbers are kept as float32: half the memory, and LightGBM works in float32 anyway.
+SMALL_FLOATS = ["mom_7", "mom_30", "mom_90", "vol_30", "log_price", "spread", "set_mom_30", "target_30",
+                "target_90"]
+
+
+def _shrink(df: pd.DataFrame) -> pd.DataFrame:
+    for c in SMALL_FLOATS:
+        if c in df and df[c].dtype != "float32":
+            df[c] = df[c].astype("float32")
+    return df
+
+
+def build_features(prices: pd.DataFrame | None = None, lookback_days: int | None = None) -> pd.DataFrame:
+    df = daily_panel(load_prices(lookback_days) if prices is None else prices)
+    df = _shrink(momentum_volatility(df))
+    df = _shrink(add_market_features(df))
+    df = _shrink(add_set_momentum(df))
+    df = _shrink(add_targets(df))
     return mark_eligible(df)

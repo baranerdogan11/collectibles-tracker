@@ -104,3 +104,16 @@ def test_load_prices_joins_attributes_and_skips_cheap_variants(data_dir):
     v1 = out[out["variant_id"] == "v1"].iloc[0]
     assert v1["kind"] == "sealed" and v1["release_date"] == pd.Timestamp("2025-06-01")
     assert pd.isna(out[out["variant_id"] == "v3"].iloc[0]["kind"])  # orphan keeps its price, no attributes
+
+
+def test_load_prices_lookback_keeps_only_the_last_days(data_dir):
+    _write_silver([_obs("v1", "pokemon:tcgp:1", d, 50.0 + d) for d in range(1, 11)])
+    out = F.load_prices(lookback_days=3)
+    assert list(out["date"].dt.day) == [8, 9, 10]
+
+
+def test_derived_features_are_float32():
+    days = pd.date_range("2026-01-01", periods=200).strftime("%Y-%m-%d")
+    out = F.build_features(prices([("a", d, 10.0 + i / 10) for i, d in enumerate(days)]))
+    assert all(out[c].dtype == "float32" for c in F.SMALL_FLOATS)
+    assert out["market"].dtype == "float64"
