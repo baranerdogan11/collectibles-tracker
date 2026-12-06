@@ -7,6 +7,7 @@ For each variant's latest day:
 - trend: rising, falling or steady over 30 days, judged against how jumpy the item normally is.
 - big moves: days in the last year when the price moved more than BIG_MOVE in a week (chart markers).
 - suggestion (paid, needs a GO forecast): good_time_to_offer, fair_price or pull_back, with a fair offer zone.
+  pull_back is kept for clear warnings: above the usual range, or a forecast drop bigger than the normal wobble.
   Items without enough history get not_enough_data; items in a NO-GO group get not_enough_signal.
 
 The suggestion cut-offs start from DEFAULT_CUTOFFS and are tuned on the backtest predictions by
@@ -18,7 +19,7 @@ import pandas as pd
 USUAL_WINDOW = 90
 BIG_MOVE = 0.20
 BIG_MOVE_LOOKBACK = 365
-LOW_POSITION, HIGH_POSITION = 0.35, 0.85
+LOW_POSITION = 0.35
 DEFAULT_CUTOFFS = {"up": 0.03, "down": -0.03}
 HIT_RATE = 0.60
 GRID = [0.01, 0.02, 0.03, 0.05, 0.08, 0.12]
@@ -42,19 +43,26 @@ def big_moves(panel: pd.DataFrame) -> pd.Series:
     return hit.groupby("variant_id")["date"].agg(lambda d: [x.date().isoformat() for x in d])
 
 
+def wobble(vol_30: float | None) -> float:
+    """Half a normal 30-day move for this item: the bar a 30-day change must clear to count as a real move."""
+    return 0.0 if vol_30 is None or pd.isna(vol_30) else float(vol_30) * np.sqrt(30) / 2
+
+
 def trend_label(mom_30: float, vol_30: float) -> str:
     """rising / falling when the 30-day move is bigger than half a normal 30-day wobble (and at least 3%)."""
     if pd.isna(mom_30):
         return "unknown"
-    wobble = 0.0 if pd.isna(vol_30) else vol_30 * np.sqrt(30) / 2
-    bar = max(0.03, wobble)
+    bar = max(0.03, wobble(vol_30))
     return "rising" if mom_30 > bar else "falling" if mom_30 < -bar else "steady"
 
 
-def suggest(position: float, p50_30: float | None, cutoffs: dict) -> str:
+def suggest(position: float, p50_30: float | None, cutoffs: dict, vol_30: float | None = None) -> str:
+    """pull_back only for a clear warning: the price is above its usual range, or the forecast drop is bigger than
+    the item's normal 30-day wobble (and past the calibrated 'down' level). Most cards drift down a little; that
+    alone is not a reason to wait."""
     if p50_30 is None or pd.isna(p50_30):
         return "not_enough_signal"
-    if position >= HIGH_POSITION or p50_30 < cutoffs["down"]:
+    if position > 1 or p50_30 < min(cutoffs["down"], -wobble(vol_30)):
         return "pull_back"
     if position <= LOW_POSITION and p50_30 > cutoffs["up"]:
         return "good_time_to_offer"
@@ -103,7 +111,8 @@ def build_readings(panel: pd.DataFrame, forecasts: pd.DataFrame | None, cutoffs:
     if forecasts is not None and not forecasts.empty:
         f = forecasts[(forecasts["horizon"] == 30) & (forecasts["status"] == "ok")].set_index("variant_id")
         p50 = f["p50"].reindex(out.index)
-    out["suggestion"] = [suggest(pos, v, cutoffs) for pos, v in zip(out["position"], p50, strict=True)]
+    out["suggestion"] = [suggest(pos, v, cutoffs, vol) for pos, v, vol in zip(out["position"], p50, out["vol_30"],
+                                                                                strict=True)]
     out.loc[~out["eligible"].astype(bool), "suggestion"] = "not_enough_data"
     lines = pd.DataFrame([reading_lines(r) for _, r in out.iterrows()], index=out.index)
     return out.join(lines).reset_index()
