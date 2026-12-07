@@ -43,3 +43,23 @@ print(duckdb.sql("""
 The backfill ran in 120-day chunks (`backfill.yml`, about 40 to 60 minutes each). TCGCSV's archive host rate
 limits with HTTP 429 and R2 throttles bursts of uploads with 503; both are retried, see `ct/pipeline/backfill.py`
 and the workflow.
+
+## App database (Postgres on Supabase)
+
+Rebuilt every night from silver and gold by `ct/publish.py` (step "Publish to the app database" in
+`update.yml`). Table layout: `migrations/*.sql`, applied once each by `ct/db.py` and recorded in `schema_migrations`.
+R2 stays the source of truth; Postgres holds only what the app's screens need.
+
+| Table | One row per | Notes |
+| --- | --- | --- |
+| `sets`, `items` | set, card or sealed product | from the latest catalogue; `items.name` has a trigram index for fuzzy search |
+| `variants` | printing priced in the last 30 days | latest `market`/`low`/`high`, plus `market_7d_ago` and `market_30d_ago` (null when that day has no price) |
+| `price_series` | variant | `prices[1]` is `start_date`, then one value per day, null = no price. Full history for variants that ever reached $5, the last 365 days for the rest |
+| `readings` | variant with a reading | latest night of `gold/readings` |
+| `forecasts` | variant and horizon | latest night of `gold/forecasts` |
+| `publish_log` | successful publish | price date and row counts; never swapped |
+
+How a publish stays safe: the six tables are loaded into a `staging` schema, checked (no empty tables, no orphans,
+row counts within 5% of the live tables unless `PUBLISH_FORCE=1`), then swapped into `public` in one transaction.
+Readers see the old night until the swap commits. At about real size (45,000 variants) the database is about 112 MB
+and a publish takes about a minute.

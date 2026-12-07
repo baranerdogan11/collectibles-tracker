@@ -28,6 +28,7 @@ jobs:
       AWS_DEFAULT_REGION: auto
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       GH_TOKEN: ${{ github.token }}
       # R2 answers bursts of PUTs with 503 ServiceUnavailable; adaptive retries back off and retry them.
       AWS_RETRY_MODE: adaptive
@@ -35,9 +36,9 @@ jobs:
       ISSUE_TITLE: Data updates are failing
     steps:
       - uses: actions/checkout@v4
-      - name: Trim stray whitespace from the R2 secrets
+      - name: Trim stray whitespace from the secrets
         run: |
-          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET; do
+          for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET SUPABASE_DB_URL; do
             t=$(printf '%s' "${!v}" | tr -d '[:space:]')
             [ "$v" = R2_BUCKET ] || echo "::add-mask::$t"
             echo "$v=$t" >> "$GITHUB_ENV"
@@ -76,6 +77,14 @@ jobs:
       - name: Push gold to R2
         if: success() && steps.score.outcome == 'success'
         run: aws s3 sync data/gold "s3://$R2_BUCKET/data/gold" --endpoint-url "$R2_ENDPOINT" --only-show-errors
+      # The app's database (Supabase): load, check, swap all or nothing (ct/publish.py). Skipped until the
+      # SUPABASE_DB_URL secret exists. A failure leaves yesterday's data live and fails the run.
+      - name: Publish to the app database
+        if: success() && steps.score.outcome == 'success' && env.SUPABASE_DB_URL != ''
+        timeout-minutes: 20
+        run: |
+          python -m ct.publish | tee publish.json
+          { echo '### Published to the app database'; echo '```json'; cat publish.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload status report
         if: always()
         uses: actions/upload-artifact@v4
