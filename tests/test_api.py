@@ -91,3 +91,12 @@ def test_movers_says_not_yet_until_the_query_is_written(client):
     if api_app.MOVERS_TODO not in api_db.query("movers"):
         pytest.skip("movers query written; see tests/test_movers.py")
     assert client.get("/movers").status_code == 501
+
+
+def test_api_imports_no_pipeline_code():
+    """Vercel deploys api/ without ct/ (and without pandas or DuckDB), so the app must not import them."""
+    import subprocess
+    import sys
+    code = "import sys, api.app; bad = [m for m in sys.modules if m.split('.')[0] in ('ct', 'pandas', 'duckdb')]; " \
+           "assert not bad, bad"
+    subprocess.run([sys.executable, "-c", code], check=True)

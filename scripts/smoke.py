@@ -1,0 +1,41 @@
+"""Check a deployed API end to end: python scripts/smoke.py https://<your-app>.vercel.app
+
+Calls /health, searches for "charizard", opens the first result, and loads its chart. Prints one line per check
+and exits 1 on the first failure. Standard library only, so it runs anywhere.
+"""
+import json
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+
+def get(base: str, path: str) -> dict:
+    t = time.perf_counter()
+    with urllib.request.urlopen(base.rstrip("/") + path, timeout=30) as r:
+        body = json.load(r)
+    print(f"ok  {path}  ({(time.perf_counter() - t) * 1000:.0f} ms)")
+    return body
+
+
+def main(base: str) -> None:
+    health = get(base, "/health")
+    assert health["ok"] and health["price_date"], f"nothing published yet: {health}"
+    found = get(base, "/search?q=charizard")["results"]
+    assert found, "search found nothing for charizard"
+    item = get(base, "/items/" + urllib.parse.quote(found[0]["item_id"]))
+    assert item["variants"], f"{item['item_id']} has no variants"
+    chart = get(base, f"/variants/{urllib.parse.quote(item['variants'][0]['variant_id'])}/history?range=3m")
+    assert chart["prices"], "empty chart"
+    locked = get(base, f"/variants/{urllib.parse.quote(item['variants'][0]['variant_id'])}/forecast")
+    assert locked.get("locked") is True, "the forecast should be locked for everyone until Feature 8"
+    print(f"all good: prices from {health['price_date']}, {found[0]['name']} has {len(chart['prices'])} days in 3m")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    try:
+        main(sys.argv[1])
+    except (AssertionError, OSError) as e:
+        sys.exit(f"FAIL: {e}")
