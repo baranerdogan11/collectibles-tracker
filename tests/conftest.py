@@ -20,3 +20,19 @@ def data_dir(tmp_path, monkeypatch):
 def _no_archive_pause(monkeypatch):
     from ct.pipeline import backfill
     monkeypatch.setattr(backfill, "ARCHIVE_PAUSE_S", 0.0)
+
+
+@pytest.fixture
+def pg():
+    """A clean Postgres connection. Set TEST_DATABASE_URL (CI starts a throwaway Postgres); skipped otherwise."""
+    import os
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("TEST_DATABASE_URL not set")
+    import psycopg
+    conn = psycopg.connect(url, autocommit=True)
+    for s in ("staging", "retired", "public"):
+        conn.execute(f"drop schema if exists {s} cascade")
+    conn.execute("create schema public")
+    yield conn
+    conn.close()
