@@ -2,6 +2,15 @@
 name = "collectibles-tracker"
 version = "0.1.0"
 requires-python = ">=3.12"
+# the API's dependencies (same as requirements.txt); the pipeline's are in requirements-pipeline.txt
+dependencies = [
+    "fastapi==0.115.12",
+    "psycopg[binary]==3.2.9",
+]
+
+[tool.vercel]
+# Vercel serves the FastAPI app named `app` in api/app.py
+entrypoint = "api.app:app"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,7 +1,3 @@
-requests==2.32.5
-duckdb==1.4.5
-pyarrow==21.0.0
-pandas==3.1.2
-lightgbm==4.7.0
-psycopg[binary]==3.2.9
+# What the API needs, and all Vercel installs. The nightly pipeline adds requirements-pipeline.txt.
 fastapi==0.115.12
+psycopg[binary]==3.2.9

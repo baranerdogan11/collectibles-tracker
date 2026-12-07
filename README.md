@@ -14,8 +14,10 @@ missing days, refreshed every day by `update.yml`. Counts are in [`docs/SCHEMA.m
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
+pip install -r requirements-pipeline.txt -r requirements-dev.txt
 ruff check . && pytest -q
 ```
 
 Pipeline data lives under `data/` (git-ignored); set `CT_DATA_DIR` to put it elsewhere.
+
+Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase database, API on Vercel).
