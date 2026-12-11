@@ -80,11 +80,22 @@ jobs:
       # The app's database (Supabase): load, check, swap all or nothing (ct/publish.py). Skipped until the
       # SUPABASE_DB_URL secret exists. A failure leaves yesterday's data live and fails the run.
       - name: Publish to the app database
+        id: publish
         if: success() && steps.score.outcome == 'success' && env.SUPABASE_DB_URL != ''
         timeout-minutes: 20
         run: |
           python -m ct.publish | tee publish.json
           { echo '### Published to the app database'; echo '```json'; cat publish.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      # End-to-end check of the live API after a publish: health -> search -> item -> chart -> locked forecast.
+      # Reported only (continue-on-error), so an API hiccup never fails the data run.
+      - name: Check the live API
+        id: publish_check
+        if: success() && steps.publish.outcome == 'success' && vars.API_URL != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          python scripts/smoke.py "${{ vars.API_URL }}" | tee smoke.txt
+          { echo '### Live API check'; echo '```'; cat smoke.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload status report
         if: always()
         uses: actions/upload-artifact@v4
