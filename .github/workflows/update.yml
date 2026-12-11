@@ -83,6 +83,7 @@ jobs:
         id: publish
         if: success() && steps.score.outcome == 'success' && env.SUPABASE_DB_URL != ''
         timeout-minutes: 20
+        shell: bash   # bash -eo pipefail: a failure before `| tee` fails the step
         run: |
           python -m ct.publish | tee publish.json
           { echo '### Published to the app database'; echo '```json'; cat publish.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -93,6 +94,7 @@ jobs:
         if: success() && steps.publish.outcome == 'success' && vars.API_URL != ''
         continue-on-error: true
         timeout-minutes: 3
+        shell: bash   # bash -eo pipefail: a failure before `| tee` fails the step
         run: |
           python scripts/smoke.py "${{ vars.API_URL }}" | tee smoke.txt
           { echo '### Live API check'; echo '```'; cat smoke.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
