@@ -210,6 +210,9 @@ def sizes(conn: psycopg.Connection) -> dict[str, str]:
 
 
 def run(conn: psycopg.Connection, force: bool = False) -> dict:
+    # Supabase stops any statement after 2 minutes by default. The COPY of the price history streams while DuckDB
+    # builds it, which takes longer, so this batch job turns that limit off for its own session only.
+    conn.execute("set statement_timeout = 0")
     db.migrate(conn)
     price_date = str(duckdb.sql(f"select max(cast(date as date)) from read_parquet('{_obs()}')").fetchone()[0])
     try:
