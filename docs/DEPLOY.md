@@ -29,6 +29,10 @@ The next nightly update creates the tables (`migrations/`) and publishes. To pub
    python scripts/smoke.py https://<your-project>.vercel.app
    ```
 
+4. GitHub → Settings → Secrets and variables → Actions → **Variables** → `API_URL` = the Vercel address. After
+   each nightly publish, the update run then checks the live API and shows the result in its summary. The
+   **smoke** workflow runs the same check by hand.
+
 Every push to `main` redeploys, and every PR gets its own preview address.
 
 **Plan note:** Vercel's free Hobby plan is for non-commercial use. That's fine while nobody pays. Before
