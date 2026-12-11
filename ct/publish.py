@@ -154,6 +154,13 @@ def load(conn: psycopg.Connection) -> dict[str, int]:
         counts[t] = copy_rows(conn, t, (row for sql in sqls for row in _duck_rows(con, sql)))
     counts["readings"] = copy_rows(conn, "readings", gold_rows("readings", READING_COLS))
     counts["forecasts"] = copy_rows(conn, "forecasts", gold_rows("forecasts", FORECAST_COLS))
+    # Scoring looks back further than ACTIVE_DAYS, so it also reads variants the app no longer lists (no price for
+    # a month, or an item gone from the catalogue). Their readings and forecasts have no screen: leave them out.
+    for t in ("readings", "forecasts"):
+        dropped = conn.execute(f"delete from staging.{t} x where not exists "
+                               f"(select 1 from staging.variants v where v.variant_id = x.variant_id)").rowcount
+        counts[t] -= dropped
+        counts[f"{t}_not_listed"] = dropped
     return counts
 
 

@@ -75,7 +75,8 @@ def test_publish_loads_live_variants_with_their_history(data_dir, pg):
     night(standard(), ["pricey", "cheap"])
     out = publish.run(pg)
     assert out["price_date"] == TODAY.isoformat()
-    assert out["counts"] == {"sets": 1, "items": 4, "variants": 3, "price_series": 3, "readings": 2, "forecasts": 4}
+    assert out["counts"] == {"sets": 1, "items": 4, "variants": 3, "price_series": 3, "readings": 2, "forecasts": 4,
+                             "readings_not_listed": 0, "forecasts_not_listed": 0}
     v = {r[0]: r for r in pg.execute("select variant_id, market, market_7d_ago, market_30d_ago, last_date "
                                      "from variants")}
     assert set(v) == {"pricey", "cheap", "gappy"}
@@ -123,11 +124,13 @@ def test_force_accepts_a_big_change(data_dir, pg):
     assert publish.run(pg, force=True)["counts"]["variants"] == 1
 
 
-def test_orphan_readings_stop_the_publish(data_dir, pg):
-    night(standard(), ["pricey", "ghost"])
-    with pytest.raises(publish.PublishError, match="1 readings without a variant"):
-        publish.run(pg)
-    assert pg.execute("select count(*) from variants").fetchone()[0] == 0
+def test_readings_for_unlisted_variants_are_left_out(data_dir, pg):
+    """Scoring also reads variants the app doesn't list (stale, or gone from the catalogue): skip those rows."""
+    night(standard(), ["pricey", "stale", "orphan", "ghost"])
+    counts = publish.run(pg)["counts"]
+    assert (counts["readings"], counts["readings_not_listed"]) == (1, 3)
+    assert (counts["forecasts"], counts["forecasts_not_listed"]) == (2, 6)
+    assert [r[0] for r in pg.execute("select variant_id from readings")] == ["pricey"]
 
 
 def test_readers_keep_seeing_the_old_night_until_the_swap(data_dir, pg, monkeypatch):
