@@ -63,9 +63,11 @@ Do this once, on a computer (the dashboard is easier on a big screen). It takes 
      `https://collectibles-tracker-alpha.vercel.app` (no slash at the end). Click **Add**. It appears in a list
      under the boxes.
 5. Click the big **Deploy** button at the bottom. A build log scrolls past; it takes 1 to 3 minutes.
-6. When you see **"Congratulations!"** and a small picture of the app, click the picture (or **Continue to
-   Dashboard**, then **Visit**). The app opens on its new address. Copy that address from the browser's
-   address bar.
+6. When you see **"Congratulations!"**, click **Continue to Dashboard**. On the project's **Overview** page,
+   look for **Domains**: it shows the short address, `collectibles-tracker-app.vercel.app` (your project
+   name + `.vercel.app`). Click it to open the app, and copy that short address. Don't use an address with a
+   random code in it (like `collectibles-tracker-app-a1b2c3-baran.vercel.app`): that one belongs to a single
+   deploy and asks for a Vercel login, so the live check would fail on it.
 7. Tell GitHub the address, so the live check knows where to look: github.com → the repo → **Settings** (tab
    at the top) → in the left menu **Secrets and variables** → **Actions** → the **Variables** tab → **New
    repository variable** → Name `APP_URL`, Value the address you copied (e.g.
@@ -73,6 +75,8 @@ Do this once, on a computer (the dashboard is easier on a big screen). It takes 
 8. Run the live check: the repo → **Actions** tab → in the left list **Web smoke** → **Run workflow** (grey
    button on the right) → **Run workflow** (green). After about 3 minutes a green tick means the whole reader's
    journey works on the live app. A red cross: open it and send the run's link in the project thread.
+   One known red: until the nightly **Update data** run has filled the exchange rates, prices stay in dollars,
+   so the "back shows £" step fails. Run it again the morning after; that's not an app bug.
 9. On your phone, open the address. Android (Chrome): menu ⋮ → **Install app**. iPhone (Safari): Share →
    **Add to Home Screen**. The app opens full screen from its icon.
 

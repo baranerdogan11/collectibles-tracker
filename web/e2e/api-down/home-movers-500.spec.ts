@@ -11,8 +11,11 @@ test('Home shows its glass error card when /movers answers 500, and search still
   await expect(alert.getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(page.getByText(/mock API|stack|Error:/)).toHaveCount(0);
 
-  // "Try again" asks the server again; /movers still fails, so the card comes back rather than a blank page.
+  // "Try again" asks the server again (a new request for the page); /movers still fails, so the card comes
+  // back rather than a blank page.
+  const asksAgain = page.waitForRequest((request) => new URL(request.url()).pathname === '/' && request.method() !== 'OPTIONS');
   await alert.getByRole('button', { name: 'Try again' }).click();
+  await asksAgain;
   await expect(errorCard(page).getByRole('button', { name: 'Try again' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Search cards and sealed products' }).click();

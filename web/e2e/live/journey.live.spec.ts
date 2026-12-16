@@ -48,12 +48,13 @@ test('live journey: home → mover → item → range → search → item → GB
 test('live app can be installed: manifest and service worker answer', async ({ page, request }) => {
   await page.goto('/');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  expect(href, 'no <link rel="manifest"> on Home').toBeTruthy();
   const manifest = await (await request.get(href!)).json();
   expect(manifest.name).toBeTruthy();
   expect(manifest.icons.length).toBeGreaterThan(0);
   const sw = await request.get('/sw.js');
   expect(sw.status()).toBe(200);
-  // The service worker registers from a production build: wait until it controls nothing but is ready.
+  // The service worker registers in production builds: wait (up to 10 s) until it is installed and active.
   const registered = await page.evaluate(async () => {
     const reg = await Promise.race([
       navigator.serviceWorker.ready.then(() => true),
