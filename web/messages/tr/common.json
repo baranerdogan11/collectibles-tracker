@@ -1,0 +1,35 @@
+{
+  "app": {
+    "name": "Koleksiyon Takip",
+    "shortName": "Koleksiyon"
+  },
+  "nav": {
+    "label": "Ana menü",
+    "home": "Ana sayfa",
+    "search": "Ara",
+    "movers": "Hareketliler",
+    "settings": "Ayarlar"
+  },
+  "change": {
+    "up": "yükseldi",
+    "down": "düştü",
+    "flat": "değişmedi"
+  },
+  "pro": {
+    "badge": "Pro",
+    "lockedHint": "Pro'ya dahil"
+  },
+  "thumb": {
+    "noImage": "Görsel yok"
+  },
+  "state": {
+    "loading": "Yükleniyor",
+    "errorTitle": "Bir sorun oluştu",
+    "errorBody": "Bunu şu anda yükleyemedik.",
+    "retry": "Tekrar dene",
+    "emptyTitle": "Henüz bir şey yok"
+  },
+  "placeholder": {
+    "comingSoon": "Bu ekran hazırlanıyor."
+  }
+}

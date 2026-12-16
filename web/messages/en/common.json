@@ -1,0 +1,35 @@
+{
+  "app": {
+    "name": "Collectibles Tracker",
+    "shortName": "Collectibles"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "search": "Search",
+    "movers": "Movers",
+    "settings": "Settings"
+  },
+  "change": {
+    "up": "up",
+    "down": "down",
+    "flat": "no change"
+  },
+  "pro": {
+    "badge": "Pro",
+    "lockedHint": "Part of Pro"
+  },
+  "thumb": {
+    "noImage": "No image"
+  },
+  "state": {
+    "loading": "Loading",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We couldn’t load this right now.",
+    "retry": "Try again",
+    "emptyTitle": "Nothing here yet"
+  },
+  "placeholder": {
+    "comingSoon": "This screen is being built."
+  }
+}
