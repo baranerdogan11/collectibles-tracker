@@ -1,0 +1,125 @@
+{
+  "query": "charizard",
+  "results": [
+    {
+      "item_id": "pokemon:tcgp:84186",
+      "name": "Charizard",
+      "set_name": "Skyridge",
+      "number": "146/144",
+      "kind": "single",
+      "rarity": "Secret Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84186_200w.jpg",
+      "variant_id": "pokemon:tcgp:84186:reverse-holofoil",
+      "variant": "Reverse Holofoil",
+      "market": 2999.99
+    },
+    {
+      "item_id": "pokemon:tcgp:106999",
+      "name": "Charizard",
+      "set_name": "Base Set (Shadowless)",
+      "number": "004/102",
+      "kind": "single",
+      "rarity": "Holo Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/106999_200w.jpg",
+      "variant_id": "pokemon:tcgp:106999:unlimited-holofoil",
+      "variant": "Unlimited Holofoil",
+      "market": 1632.93
+    },
+    {
+      "item_id": "pokemon:tcgp:84187",
+      "name": "Charizard",
+      "set_name": "EX Dragon",
+      "number": "100/97",
+      "kind": "single",
+      "rarity": "Secret Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84187_200w.jpg",
+      "variant_id": "pokemon:tcgp:84187:holofoil",
+      "variant": "Holofoil",
+      "market": 1499.99
+    },
+    {
+      "item_id": "pokemon:tcgp:42382",
+      "name": "Charizard",
+      "set_name": "Base Set",
+      "number": "004/102",
+      "kind": "single",
+      "rarity": "Holo Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/42382_200w.jpg",
+      "variant_id": "pokemon:tcgp:42382:holofoil",
+      "variant": "Holofoil",
+      "market": 991.32
+    },
+    {
+      "item_id": "pokemon:tcgp:84196",
+      "name": "Charizard",
+      "set_name": "Legendary Collection",
+      "number": "003/110",
+      "kind": "single",
+      "rarity": "Holo Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84196_200w.jpg",
+      "variant_id": "pokemon:tcgp:84196:holofoil",
+      "variant": "Holofoil",
+      "market": 899.99
+    },
+    {
+      "item_id": "pokemon:tcgp:84190",
+      "name": "Charizard",
+      "set_name": "Stormfront",
+      "number": "103/100",
+      "kind": "single",
+      "rarity": "Secret Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84190_200w.jpg",
+      "variant_id": "pokemon:tcgp:84190:holofoil",
+      "variant": "Holofoil",
+      "market": 527.91
+    },
+    {
+      "item_id": "pokemon:tcgp:42479",
+      "name": "Charizard",
+      "set_name": "Base Set 2",
+      "number": "004/130",
+      "kind": "single",
+      "rarity": "Holo Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/42479_200w.jpg",
+      "variant_id": "pokemon:tcgp:42479:holofoil",
+      "variant": "Holofoil",
+      "market": 508.09
+    },
+    {
+      "item_id": "pokemon:tcgp:84193",
+      "name": "Charizard",
+      "set_name": "Plasma Storm",
+      "number": "136/135",
+      "kind": "single",
+      "rarity": "Secret Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84193_200w.jpg",
+      "variant_id": "pokemon:tcgp:84193:holofoil",
+      "variant": "Holofoil",
+      "market": 499.0
+    },
+    {
+      "item_id": "pokemon:tcgp:84191",
+      "name": "Charizard",
+      "set_name": "Arceus",
+      "number": "1/99",
+      "kind": "single",
+      "rarity": "Holo Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84191_200w.jpg",
+      "variant_id": "pokemon:tcgp:84191:reverse-holofoil",
+      "variant": "Reverse Holofoil",
+      "market": 478.6
+    },
+    {
+      "item_id": "pokemon:tcgp:84188",
+      "name": "Charizard",
+      "set_name": "EX Power Keepers",
+      "number": "6/108",
+      "kind": "single",
+      "rarity": "Holo Rare",
+      "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84188_200w.jpg",
+      "variant_id": "pokemon:tcgp:84188:holofoil",
+      "variant": "Holofoil",
+      "market": 450.0
+    }
+  ]
+}

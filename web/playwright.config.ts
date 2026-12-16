@@ -23,7 +23,14 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
   ],
   webServer: [
-    // T4 adds the mock API server (port 4010) to this list.
+    // The fixture-backed mock API (e2e/mock-api.mjs): tests never touch the network or the live API.
+    {
+      command: 'node e2e/mock-api.mjs',
+      url: 'http://localhost:4010/health',
+      reuseExistingServer: !process.env.CI,
+      timeout: 20_000,
+      env: { MOCK_API_PORT: '4010' },
+    },
     {
       command: `npx next dev --port ${PORT}`,
       url: BASE_URL,

@@ -1,0 +1,36 @@
+{
+  "item_id": "pokemon:tcgp:84186",
+  "name": "Charizard",
+  "number": "146/144",
+  "kind": "single",
+  "rarity": "Secret Rare",
+  "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/84186_200w.jpg",
+  "url": "https://www.tcgplayer.com/product/84186/pokemon-skyridge-charizard",
+  "set_id": "pokemon:tcgp:1372",
+  "set_name": "Skyridge",
+  "release_date": "2003-05-12",
+  "variants": [
+    {
+      "variant_id": "pokemon:tcgp:84186:reverse-holofoil",
+      "variant": "Reverse Holofoil",
+      "last_date": "2026-12-15",
+      "market": 2999.99,
+      "low": 3500.0,
+      "high": 3500.0,
+      "change_7d": 0.0,
+      "change_30d": 0.0,
+      "reading": {
+        "usual_low": 2999.99,
+        "typical": 2999.99,
+        "usual_high": 2999.99,
+        "position": 0.5,
+        "trend": "steady",
+        "line_trend": "Steady: +0% in 30 days.",
+        "line_position": "In the middle of its usual 3-month range ($3,000 to $3,000).",
+        "suggestion": {
+          "locked": true
+        }
+      }
+    }
+  ]
+}

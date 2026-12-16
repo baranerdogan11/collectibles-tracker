@@ -1,0 +1,36 @@
+{
+  "item_id": "pokemon:tcgp:542657",
+  "name": "Boxed Order",
+  "number": "143/162",
+  "kind": "single",
+  "rarity": "Uncommon",
+  "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/542657_200w.jpg",
+  "url": "https://www.tcgplayer.com/product/542657/pokemon-sv05-temporal-forces-boxed-order",
+  "set_id": "pokemon:tcgp:23381",
+  "set_name": "SV05: Temporal Forces",
+  "release_date": "2024-03-22",
+  "variants": [
+    {
+      "variant_id": "pokemon:tcgp:542657:reverse-holofoil",
+      "variant": "Reverse Holofoil",
+      "last_date": "2026-12-15",
+      "market": 0.23,
+      "low": 0.09,
+      "high": 19.56,
+      "change_7d": -0.0416666269302368,
+      "change_30d": 0.0,
+      "reading": null
+    },
+    {
+      "variant_id": "pokemon:tcgp:542657:normal",
+      "variant": "Normal",
+      "last_date": "2026-12-15",
+      "market": 0.12,
+      "low": 0.01,
+      "high": 19.56,
+      "change_7d": -0.142857193946838,
+      "change_30d": -0.200000047683716,
+      "reading": null
+    }
+  ]
+}

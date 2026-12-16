@@ -4,6 +4,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/shell/AppShell';
+import { getFx } from '@/lib/api/server';
+import { MoneyProvider } from '@/lib/money/MoneyProvider';
+import { getPrefs } from '@/lib/prefs';
 import { THEME_COLOR } from '@/lib/theme';
 import '@/styles/globals.css';
 
@@ -23,12 +26,15 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const locale = await getLocale();
+  const [locale, prefs, fx] = await Promise.all([getLocale(), getPrefs(), getFx()]);
   return (
     <html lang={locale} className={inter.variable}>
       <body>
         <NextIntlClientProvider>
-          <AppShell>{children}</AppShell>
+          {/* Prices in client components (useMoney) follow the reader's currency and the day's rates. */}
+          <MoneyProvider currency={prefs.currency} fx={fx} locale={prefs.locale}>
+            <AppShell>{children}</AppShell>
+          </MoneyProvider>
         </NextIntlClientProvider>
       </body>
     </html>
