@@ -1,1 +1,44 @@
-{}
+{
+  "title": "Ayarlar",
+  "language": {
+    "legend": "Dil",
+    "en": "English",
+    "tr": "Türkçe"
+  },
+  "currency": {
+    "legend": "Para birimi",
+    "USD": "ABD doları ($)",
+    "GBP": "İngiliz sterlini (£)",
+    "TRY": "Türk lirası (₺)",
+    "hint": "Fiyatlar ABD doları olarak gelir ve günün döviz kuruyla çevrilir."
+  },
+  "save": {
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi",
+    "failed": "Kaydedilemedi. Lütfen tekrar deneyin."
+  },
+  "install": {
+    "title": "Uygulamayı yükle",
+    "body": "Koleksiyon Takip’i ana ekranınıza ekleyin ve diğer uygulamalar gibi açın.",
+    "button": "Uygulamayı yükle",
+    "installed": "Yüklü uygulamayı kullanıyorsunuz.",
+    "iosHint": "iPhone veya iPad’de: Paylaş’a, ardından “Ana Ekrana Ekle”ye dokunun.",
+    "otherHint": "Tarayıcınızın menüsünde “Uygulamayı yükle” veya “Ana ekrana ekle” seçeneğini arayın."
+  },
+  "theme": {
+    "title": "Tema",
+    "body": "Şimdilik yalnızca koyu tema var."
+  },
+  "about": {
+    "title": "Hakkında",
+    "body": "Fiyat verileri TCGplayer’dan tcgcsv.com aracılığıyla alınır. Fiyatlar ABD doları cinsindendir ve her gün sizin para biriminize çevrilir."
+  },
+  "manifest": {
+    "description": "Kartlar ve kapalı ürünler için fiyatlar, eğilimler ve fiyat aralıkları."
+  },
+  "offline": {
+    "title": "Çevrimdışısınız",
+    "body": "Fiyatlar için bağlantı gerekiyor. Yeniden bağlanıp tekrar deneyin.",
+    "retry": "Tekrar dene"
+  }
+}
