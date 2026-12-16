@@ -1,7 +1,8 @@
 """Check a deployed API end to end: python scripts/smoke.py https://<your-app>.vercel.app
 
-Calls /health, searches for "charizard", opens the first result, and loads its chart. Prints one line per check
-and exits 1 on the first failure. Standard library only, so it runs anywhere.
+Calls /health, searches for "charizard", opens the first result, loads its chart and locked forecast, then checks
+the exchange rates (/fx). Prints one line per check and exits 1 on the first failure. Standard library only, so
+it runs anywhere.
 """
 import json
 import sys
@@ -18,6 +19,13 @@ def get(base: str, path: str) -> dict:
     return body
 
 
+def check_fx(fx: dict) -> None:
+    """The app converts prices with these: both GBP and TRY must be there and above zero."""
+    for c in ("GBP", "TRY"):
+        rate = fx.get("rates", {}).get(c)
+        assert isinstance(rate, (int, float)) and rate > 0, f"/fx has no usable {c} rate: {fx}"
+
+
 def main(base: str) -> None:
     health = get(base, "/health")
     assert health["ok"] and health["price_date"], f"nothing published yet: {health}"
@@ -29,7 +37,10 @@ def main(base: str) -> None:
     assert chart["prices"], "empty chart"
     locked = get(base, f"/variants/{urllib.parse.quote(item['variants'][0]['variant_id'])}/forecast")
     assert locked.get("locked") is True, "the forecast should be locked for everyone until Feature 8"
-    print(f"all good: prices from {health['price_date']}, {found[0]['name']} has {len(chart['prices'])} days in 3m")
+    fx = get(base, "/fx")
+    check_fx(fx)
+    print(f"all good: prices from {health['price_date']}, {found[0]['name']} has {len(chart['prices'])} days in 3m, "
+          f"1 USD = {fx['rates']['GBP']} GBP = {fx['rates']['TRY']} TRY on {fx['date']}")
 
 
 if __name__ == "__main__":
