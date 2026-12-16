@@ -1,0 +1,113 @@
+.chart {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.figure {
+  margin: 0;
+  min-width: 0;
+  color: var(--text);
+}
+
+.line {
+  color: var(--text);
+}
+
+/* Price zones: 15% of each meaning colour, so the line stays readable on top. */
+.zoneGood,
+.zoneFair,
+.zonePricey {
+  fill-opacity: 0.15;
+  stroke: none;
+}
+
+.zoneGood {
+  fill: var(--up);
+  background: var(--up);
+}
+
+.zoneFair {
+  fill: var(--fair);
+  background: var(--fair);
+}
+
+.zonePricey {
+  fill: var(--down);
+  background: var(--down);
+}
+
+.typical {
+  stroke: var(--fair);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.bigMove {
+  fill: var(--orb-1);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-control);
+  opacity: 0.6;
+}
+
+.dash {
+  width: 16px;
+  border-top: 2px dashed var(--fair);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-round);
+  background: var(--orb-1);
+  border: 1.5px solid var(--text);
+}
+
+.tooltip {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: var(--glass-border);
+  border-radius: var(--radius-control);
+  background: var(--glass-bg-fallback);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.tooltipDate {
+  color: var(--text-muted);
+}
+
+.tooltipPrice {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  color: var(--text-muted);
+  padding: var(--space-5) 0;
+  text-align: center;
+}

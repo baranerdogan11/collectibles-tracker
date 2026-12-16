@@ -1,1 +1,76 @@
-{}
+{
+  "header": {
+    "price": "Market price",
+    "priceOn": "Price on {date}",
+    "change7d": "7 days",
+    "change30d": "30 days",
+    "number": "No. {number}"
+  },
+  "variant": {
+    "label": "Version"
+  },
+  "chart": {
+    "title": "Price history",
+    "rangeLabel": "Time range",
+    "range3m": "3M",
+    "range1y": "1Y",
+    "rangeAll": "All",
+    "zoneGood": "Good deal",
+    "zoneFair": "Fair",
+    "zonePricey": "Pricey",
+    "typical": "Typical price",
+    "bigMove": "Big one-day move",
+    "legendLabel": "What the colours mean",
+    "summary": "Price chart from {start} to {end}. Lowest {low}, highest {high}.",
+    "empty": "No prices in this time range yet."
+  },
+  "reading": {
+    "title": "What the chart says",
+    "trend": {
+      "rising": "Rising",
+      "falling": "Falling",
+      "steady": "Steady",
+      "unknown": "Too new to call"
+    },
+    "position": {
+      "below": "Below its usual range",
+      "bottom": "Near the bottom of its usual range",
+      "middle": "In the middle of its usual range",
+      "top": "Near the top of its usual range",
+      "above": "Above its usual range"
+    },
+    "usualRange": "Usual 3-month range: {low} to {high}",
+    "typical": "Typical price: {price}",
+    "tooNew": "There isn’t enough price history to read this item yet, so the chart has no price zones."
+  },
+  "suggestion": {
+    "title": "Suggestion",
+    "goodTimeToOffer": "Good time to offer",
+    "goodTimeToOfferDetail": "A fair offer is around {low} to {typical}.",
+    "fairPrice": "Fair price",
+    "fairPriceDetail": "Paying around {typical} is reasonable.",
+    "pullBack": "Pull back",
+    "pullBackDetail": "Wait for a price nearer {typical}.",
+    "notEnoughSignal": "No suggestion yet",
+    "notEnoughSignalDetail": "Not enough signal for a suggestion on this kind of item yet.",
+    "notEnoughData": "No suggestion yet",
+    "notEnoughDataDetail": "Not enough history for a suggestion yet."
+  },
+  "forecast": {
+    "title": "30/90-day forecast",
+    "unavailable": "The forecast couldn’t be loaded right now.",
+    "inDays": "In {days} days",
+    "likely": "Most likely {price}",
+    "between": "Probably between {low} and {high}",
+    "notEnoughSignal": "Not enough signal to forecast this far."
+  },
+  "notFound": {
+    "title": "We couldn’t find that item",
+    "body": "The link may be wrong, or the item is no longer tracked.",
+    "search": "Search items"
+  },
+  "noVariants": "No prices for this item yet.",
+  "error": {
+    "title": "We couldn’t load this item"
+  }
+}
