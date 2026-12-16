@@ -11,6 +11,8 @@
 // GET /movers?window=W&kind=K&limit=N  movers-W-K.json (K = all when absent), cut to N per list
 // GET /fx                              fx.json
 // Any path part or query value equal to "error500" answers 500, so tests can show error screens.
+// MOCK_API_FAIL=/movers,/fx makes those paths always answer 500: for screens whose URL can't carry
+// "error500" (Home), run a second copy of the mock with it (see playwright.api-down.config.ts).
 //
 // Screen tasks may ADD fixture files (never edit existing ones); they are read on every request, no restart.
 
@@ -22,6 +24,7 @@ const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
 const FIXTURES = fileURLToPath(new URL('../src/lib/api/fixtures/', import.meta.url));
 const RANGE_DAYS = { '3m': 92, '1y': 366, all: null }; // same as api/app.py
 const FAIL = 'error500';
+const FAIL_PATHS = new Set((process.env.MOCK_API_FAIL ?? '').split(',').map((p) => p.trim()).filter(Boolean));
 
 /** A fixture name for an id or search words: "pokemon:tcgp:1" → "pokemon_tcgp_1". Null if it can't be a file. */
 function fileKey(value) {
@@ -66,6 +69,7 @@ function cutHistory(history, range) {
 
 async function answer(path, query) {
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
+  if (FAIL_PATHS.has(path)) return [500, { detail: `mock API: MOCK_API_FAIL has ${path}` }];
   if (parts.includes(FAIL) || [...query.values()].includes(FAIL)) return [500, { detail: 'mock API: error500 asked for' }];
 
   if (path === '/health') return [200, await fixture('health')];
