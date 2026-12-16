@@ -6,8 +6,8 @@ type EmptyStateProps = {
   title: string;
   body?: string;
   action?: ReactNode;
-  /** Use 'h1' when this card is the whole page (e.g. not-found). */
-  titleAs?: 'h1' | 'h2';
+  /** Use 'h1' when this card is the whole page (e.g. not-found), 'h3' inside a section that has its own h2. */
+  titleAs?: 'h1' | 'h2' | 'h3';
 };
 
 /** Shown when a list has nothing in it. */
