@@ -1,0 +1,72 @@
+/*
+ * Design tokens: the only place colours, radii, blur and fonts are written.
+ * Everything else uses var(--token). Values come from the chosen glassmorphism mockups (2026-12-04).
+ */
+:root {
+  /* Background */
+  --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  --bg-base: #0f0c29;
+  --orb-1: #ff6ec4;
+  --orb-2: #7873f5;
+  --orb-3: #00d4ff;
+  --orb-blur: 80px;
+  --orb-opacity: 0.25;
+
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.15);
+  --glass-bg-strong: rgba(255, 255, 255, 0.22);
+  --glass-bg-fallback: rgba(30, 27, 75, 0.85);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.3);
+  --glass-blur: 20px;
+  --blur-teaser: 6px;
+  --glass-shadow: 0 8px 32px rgba(15, 12, 41, 0.35);
+  --nav-bg: rgba(15, 12, 41, 0.55);
+  --nav-bg-fallback: rgba(15, 12, 41, 0.92);
+
+  /* Shape */
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
+  /* Text */
+  --font: var(--font-inter, 'Inter'), system-ui, sans-serif; /* --font-inter is the self-hosted Inter from next/font */
+  --text: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.88);
+  --focus-color: #00d4ff;
+
+  /* Brand and meaning */
+  --primary: linear-gradient(135deg, #ff6ec4, #7873f5);
+  /* Dark text on the pink→violet gradient: white there is only 2.5–3.8:1, this is 4.8:1 or better. */
+  --primary-text: #0f0c29;
+  --up: #8cf5c8;
+  --down: #ffb38a;
+  --fair: #ffc46b;
+  --skeleton: rgba(255, 255, 255, 0.12);
+  --skeleton-shine: rgba(255, 255, 255, 0.24);
+
+  /* Type scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Layout */
+  --touch-target: 44px;
+  --nav-height: 64px;
+  --nav-width: 220px;
+  --content-max: 960px;
+  --motion-fast: 150ms;
+}

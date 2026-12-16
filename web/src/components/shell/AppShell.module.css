@@ -1,0 +1,14 @@
+.main {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-5));
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .main {
+    padding: var(--space-6) var(--space-6) var(--space-6) calc(var(--nav-width) + var(--space-6));
+    max-width: calc(var(--content-max) + var(--nav-width) + var(--space-6) * 2);
+  }
+}
