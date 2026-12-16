@@ -1,0 +1,29 @@
+.banner {
+  display: grid;
+  gap: var(--space-1);
+  border-left: 4px solid var(--fair);
+}
+
+.banner[data-verdict='goodTimeToOffer'] {
+  border-left-color: var(--up);
+}
+
+.banner[data-verdict='pullBack'] {
+  border-left-color: var(--down);
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.verdict {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.detail {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

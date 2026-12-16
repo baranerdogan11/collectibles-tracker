@@ -1,1 +1,77 @@
-{}
+{
+  "header": {
+    "price": "Piyasa fiyatı",
+    "priceOn": "{date} fiyatı",
+    "change7d": "7 gün",
+    "change30d": "30 gün",
+    "number": "No. {number}"
+  },
+  "variant": {
+    "label": "Sürüm",
+    "unnamed": "Sürüm {number}"
+  },
+  "chart": {
+    "title": "Fiyat geçmişi",
+    "rangeLabel": "Zaman aralığı",
+    "range3m": "3A",
+    "range1y": "1Y",
+    "rangeAll": "Tümü",
+    "zoneGood": "İyi fırsat",
+    "zoneFair": "Makul",
+    "zonePricey": "Pahalı",
+    "typical": "Olağan fiyat",
+    "bigMove": "Büyük günlük hareket",
+    "legendLabel": "Renklerin anlamı",
+    "summary": "{start} ile {end} arası fiyat grafiği. En düşük {low}, en yüksek {high}.",
+    "empty": "Bu zaman aralığında henüz fiyat yok."
+  },
+  "reading": {
+    "title": "Grafik ne diyor",
+    "trend": {
+      "rising": "Yükseliyor",
+      "falling": "Düşüyor",
+      "steady": "Sabit",
+      "unknown": "Yorum için çok yeni"
+    },
+    "position": {
+      "below": "Olağan aralığının altında",
+      "bottom": "Olağan aralığının alt kısmına yakın",
+      "middle": "Olağan aralığının ortasında",
+      "top": "Olağan aralığının üst kısmına yakın",
+      "above": "Olağan aralığının üstünde"
+    },
+    "usualRange": "Olağan 3 aylık aralık: {low} – {high}",
+    "typical": "Olağan fiyat: {price}",
+    "tooNew": "Bu ürünü yorumlamak için henüz yeterli fiyat geçmişi yok, bu yüzden grafikte fiyat bölgeleri yok."
+  },
+  "suggestion": {
+    "title": "Öneri",
+    "goodTimeToOffer": "Teklif için iyi zaman",
+    "goodTimeToOfferDetail": "Makul bir teklif yaklaşık {low} ile {typical} arası.",
+    "fairPrice": "Makul fiyat",
+    "fairPriceDetail": "Yaklaşık {typical} ödemek makul.",
+    "pullBack": "Biraz bekleyin",
+    "pullBackDetail": "Fiyatın {typical} civarına inmesini bekleyin.",
+    "notEnoughSignal": "Henüz öneri yok",
+    "notEnoughSignalDetail": "Bu tür ürünler için öneri yapacak kadar sinyal henüz yok.",
+    "notEnoughData": "Henüz öneri yok",
+    "notEnoughDataDetail": "Öneri için henüz yeterli geçmiş yok."
+  },
+  "forecast": {
+    "title": "30/90 günlük tahmin",
+    "unavailable": "Tahmin şu anda yüklenemedi.",
+    "inDays": "{days} gün sonra",
+    "likely": "Büyük olasılıkla {price}",
+    "between": "Muhtemelen {low} ile {high} arası",
+    "notEnoughSignal": "Bu kadar ileriyi tahmin etmek için yeterli sinyal yok."
+  },
+  "notFound": {
+    "title": "Bu ürünü bulamadık",
+    "body": "Bağlantı yanlış olabilir ya da ürün artık takip edilmiyor.",
+    "search": "Ürün ara"
+  },
+  "noVariants": "Bu ürün için henüz fiyat yok.",
+  "error": {
+    "title": "Bu ürünü yükleyemedik"
+  }
+}
