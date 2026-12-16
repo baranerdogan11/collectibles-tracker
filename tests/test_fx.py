@@ -180,3 +180,13 @@ def test_fx_is_503_on_an_empty_table(client):  # noqa: F811
     r = client.get("/fx")
     assert r.status_code == 503
     assert r.json() == {"detail": "no exchange rates yet"}
+
+
+def test_fetch_rates_refuses_an_answer_that_is_not_a_list():
+    with pytest.raises(fx.FxError, match="unexpected answer"):
+        fx.fetch_rates(session=FakeSession(FakeResponse({"status": 422, "message": "invalid currency"})))
+
+
+def test_fx_is_503_before_the_first_publish_creates_the_table(client, pg):  # noqa: F811
+    pg.execute("drop table fx_rates")
+    assert client.get("/fx").status_code == 503

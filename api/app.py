@@ -120,7 +120,10 @@ def forecast(conn: Conn, variant_id: str, request: Request):
 @app.get("/fx")
 def fx_rates(conn: Conn):
     """The latest day's rates. On a weekend or ECB holiday that day is the last working day, and `date` says so."""
-    rows = conn.execute(query("fx")).fetchall()
+    try:
+        rows = conn.execute(query("fx")).fetchall()
+    except psycopg.errors.UndefinedTable:   # the API deploys at merge; the table arrives with the next publish
+        rows = []
     if not rows:
         raise HTTPException(503, "no exchange rates yet")
     return {"date": rows[0]["date"], "base": "USD",

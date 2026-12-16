@@ -9,6 +9,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from datetime import UTC, date, datetime, timedelta
 
 
 def get(base: str, path: str) -> dict:
@@ -19,8 +20,14 @@ def get(base: str, path: str) -> dict:
     return body
 
 
-def check_fx(fx: dict) -> None:
-    """The app converts prices with these: both GBP and TRY must be there and above zero."""
+FX_MAX_AGE = timedelta(days=7)   # the ECB skips weekends and holidays (Christmas to New Year can be 4 days)
+
+
+def check_fx(fx: dict, today: date | None = None) -> None:
+    """The app converts prices with these: GBP and TRY above zero, and no more than FX_MAX_AGE old (a fetch that
+    fails every night would otherwise leave the app on old rates without anyone noticing)."""
+    today = today or datetime.now(UTC).date()
+    assert today - date.fromisoformat(fx["date"]) <= FX_MAX_AGE, f"/fx rates are from {fx['date']}, over a week old"
     for c in ("GBP", "TRY"):
         rate = fx.get("rates", {}).get(c)
         assert isinstance(rate, (int, float)) and rate > 0, f"/fx has no usable {c} rate: {fx}"

@@ -64,7 +64,10 @@ def fetch_rates(day: date | None = None, session: requests.Session | None = None
     params = {"base": "USD", "quotes": ",".join(CURRENCIES)}
     if day is not None:
         params["date"] = day.isoformat()
-    rows = {r["quote"]: r for r in _get(session, params, backoff_s) if r.get("base") == "USD"}
+    body = _get(session, params, backoff_s)
+    if not isinstance(body, list):
+        raise FxError(f"unexpected answer from Frankfurter: {str(body)[:200]}")
+    rows = {r["quote"]: r for r in body if isinstance(r, dict) and r.get("base") == "USD"}
     bad = [c for c in CURRENCIES if c not in rows or not rows[c].get("rate") or rows[c]["rate"] <= 0]
     if bad:
         raise FxError(f"no usable rate for {', '.join(bad)} in Frankfurter's answer")
