@@ -29,7 +29,7 @@ VARIANTS = [  # variant_id, item_id, variant, market, 7 days ago, 30 days ago
 # "at least 5 priced days" line.
 _ = None
 TAILS = {
-    "v-umb-holo": [20.0, _, _, 22.0, _, 25.0, _, 30.0],              # last 8 days (7-day window): 4 priced
+    "v-umb-holo": [19.0] + [20.0, _, _, 22.0, _, 25.0, _, 30.0],    # last 8 days: 4 priced (the 9th is outside)
     "v-umb-1st": [5.0] + [_] * 6 + [5.1] + [_] * 7 + [5.3] + [_] * 7 + [5.5] + [_] * 6 + [5.75],  # 31 days: 5
 }
 
