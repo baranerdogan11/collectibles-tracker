@@ -30,6 +30,7 @@
     "emptyTitle": "Nothing here yet"
   },
   "placeholder": {
-    "comingSoon": "This screen is being built."
+    "comingSoon": "This screen is being built.",
+    "itemTitle": "Item details"
   }
 }

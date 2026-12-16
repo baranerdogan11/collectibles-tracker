@@ -30,6 +30,7 @@
     "emptyTitle": "Henüz bir şey yok"
   },
   "placeholder": {
-    "comingSoon": "Bu ekran hazırlanıyor."
+    "comingSoon": "Bu ekran hazırlanıyor.",
+    "itemTitle": "Ürün ayrıntıları"
   }
 }
