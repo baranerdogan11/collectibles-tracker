@@ -38,6 +38,12 @@ async function fixture(name) {
   }
 }
 
+/** The `limit` query value, or null when the real API would refuse it (not a whole number from 1 to max). */
+function readLimit(query, max) {
+  const limit = Number(query.get('limit') ?? 20);
+  return Number.isInteger(limit) && limit >= 1 && limit <= max ? limit : null;
+}
+
 const notFound = (detail) => [404, { detail }];
 const invalid = (detail) => [422, { detail }];
 
@@ -68,9 +74,10 @@ async function answer(path, query) {
   if (path === '/search') {
     const q = query.get('q') ?? '';
     if (q.trim().length < 2) return invalid('q needs at least 2 characters');
+    const limit = readLimit(query, 50);
+    if (limit === null) return invalid('limit must be 1 to 50');
     const key = fileKey(q);
-    const found = (key && (await fixture(`search-${key}`))) ?? (await fixture('search-empty'));
-    const limit = Number(query.get('limit') ?? 20);
+    const found = (key && (await fixture(`search-${key}`))) || (await fixture('search-empty'));
     return [200, { ...found, query: q, results: found.results.slice(0, limit) }];
   }
 
@@ -79,9 +86,10 @@ async function answer(path, query) {
     const kind = query.get('kind') ?? 'all';
     if (!['7', '30'].includes(window)) return invalid('window must be 7 or 30');
     if (!['all', 'single', 'sealed'].includes(kind)) return invalid('kind must be single or sealed');
+    const limit = readLimit(query, 50);
+    if (limit === null) return invalid('limit must be 1 to 50');
     const movers = await fixture(`movers-${window}-${kind}`);
     if (!movers) return notFound(`no fixture movers-${window}-${kind}.json`);
-    const limit = Number(query.get('limit') ?? 20);
     return [200, { ...movers, risers: movers.risers.slice(0, limit), fallers: movers.fallers.slice(0, limit) }];
   }
 

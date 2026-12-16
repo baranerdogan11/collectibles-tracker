@@ -17,6 +17,10 @@ describe('formatMoney', () => {
     expect(formatMoney(812, 'TRY', FX, 'tr')).toBe('₺28.095,20');
   });
 
+  it('shows the lira sign in English too, so it never looks like the USD fallback', () => {
+    expect(formatMoney(812, 'TRY', FX, 'en')).toBe('₺28,095.20');
+  });
+
   it('adds thousands separators', () => {
     expect(formatMoney(11937.5, 'USD', FX, 'en')).toBe('$11,937.50');
   });

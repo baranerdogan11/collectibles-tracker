@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, getForecast, getFx, getHealth, getHistory, getItem, getMovers, searchItems } from './client';
+import { ApiError, FX_TIMEOUT_MS, getForecast, getFx, getHealth, getHistory, getItem, getMovers, searchItems } from './client';
 import fx from './fixtures/fx.json';
 import health from './fixtures/health.json';
 
@@ -85,6 +85,11 @@ describe('api client', () => {
     await expect(getHealth()).rejects.toMatchObject({ name: 'ApiError', status: 0, path: '/health' });
   });
 
+  it('turns an answer that is not JSON (e.g. a proxy page) into an ApiError', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('<html>checkpoint</html>', { status: 200 }));
+    await expect(getHealth()).rejects.toMatchObject({ name: 'ApiError', status: 200, path: '/health' });
+  });
+
   it('gives up on a slow answer instead of hanging', async () => {
     fetchMock.mockResolvedValueOnce(answer(200, health));
     await getHealth();
@@ -106,6 +111,18 @@ describe('getFx', () => {
   it('returns null while the API has no rates yet (503)', async () => {
     fetchMock.mockResolvedValueOnce(answer(503, { detail: 'no exchange rates yet' }));
     await expect(getFx()).resolves.toBeNull();
+  });
+
+  it('waits only briefly, since every page needs the rates', async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementationOnce(
+      (_url, init) =>
+        new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))),
+    );
+    const fx = getFx();
+    await vi.advanceTimersByTimeAsync(FX_TIMEOUT_MS);
+    await expect(fx).resolves.toBeNull();
+    vi.useRealTimers();
   });
 
   it('returns null for an answer without rates', async () => {

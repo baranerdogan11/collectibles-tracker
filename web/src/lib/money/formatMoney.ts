@@ -4,7 +4,7 @@ import type { Currency, Locale } from '@/lib/locales';
 
 const formats = new Map<string, Intl.NumberFormat>();
 
-function moneyFormat(locale: Locale, currency: Currency, display: 'symbol' | 'code'): Intl.NumberFormat {
+function moneyFormat(locale: Locale, currency: Currency, display: 'narrowSymbol' | 'code'): Intl.NumberFormat {
   const key = `${locale}|${currency}|${display}`;
   let fmt = formats.get(key);
   if (!fmt) {
@@ -32,5 +32,5 @@ export function formatMoney(usd: number, currency: Currency, fx: Fx | null, loca
   if (typeof usd !== 'number' || !Number.isFinite(usd)) return EMPTY_VALUE;
   const rate = rateFor(currency, fx);
   if (rate === null) return moneyFormat(locale, 'USD', 'code').format(usd);
-  return moneyFormat(locale, currency, 'symbol').format(usd * rate);
+  return moneyFormat(locale, currency, 'narrowSymbol').format(usd * rate);
 }

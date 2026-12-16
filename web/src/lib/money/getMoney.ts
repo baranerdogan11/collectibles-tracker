@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { getFx } from '@/lib/api/client';
+import { getFx } from '@/lib/api/server';
 import { getPrefs } from '@/lib/prefs';
 import { formatMoney } from './formatMoney';
 

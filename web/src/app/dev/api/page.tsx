@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getHealth } from '@/lib/api/client';
+import { getHealth } from '@/lib/api/server';
 import { getMoney } from '@/lib/money/getMoney';
 import { ClientPrice } from './ClientPrice';
 

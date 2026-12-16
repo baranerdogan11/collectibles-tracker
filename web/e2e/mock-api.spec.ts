@@ -39,5 +39,6 @@ test.describe('mock API answers', () => {
     const movers = await request.get(`${MOCK}/movers?window=30&kind=sealed&limit=5`);
     expect(movers.headers()['access-control-allow-origin']).toBe('*');
     expect((await movers.json()).risers).toHaveLength(5);
+    expect((await request.get(`${MOCK}/movers?window=7&limit=0`)).status()).toBe(422);
   });
 });
