@@ -2,8 +2,8 @@
   "title": "Ana sayfa",
   "priceDate": "{date} itibarıyla fiyatlar",
   "search": {
-    "label": "Kart ve kapalı kutu ürün ara",
-    "placeholder": "Kart ve kapalı kutu ürün ara…"
+    "label": "Kart ve kapalı ürün ara",
+    "placeholder": "Kart ve kapalı ürün ara…"
   },
   "movers": {
     "risersTitle": "En çok yükselenler",
@@ -13,7 +13,7 @@
     "seeAll": "Tüm hareketlileri gör"
   },
   "collection": {
-    "title": "Koleksiyonun",
-    "body": "Sahip olduklarını ve bugünkü değerlerini takip et. Bu özellik yakında, girişle birlikte geliyor."
+    "title": "Koleksiyonunuz",
+    "body": "Sahip olduklarınızı ve bugünkü değerlerini takip edin. Bu özellik yakında, girişle birlikte geliyor."
   }
 }
