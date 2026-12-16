@@ -1,1 +1,19 @@
-{}
+{
+  "title": "Home",
+  "priceDate": "Prices as of {date}",
+  "search": {
+    "label": "Search cards and sealed products",
+    "placeholder": "Search cards and sealed products…"
+  },
+  "movers": {
+    "risersTitle": "Top risers",
+    "fallersTitle": "Top fallers",
+    "window": "Last 7 days",
+    "empty": "No big moves this week.",
+    "seeAll": "See all movers"
+  },
+  "collection": {
+    "title": "Your collection",
+    "body": "Track what you own and what it is worth today. This arrives with sign-in, coming soon."
+  }
+}
