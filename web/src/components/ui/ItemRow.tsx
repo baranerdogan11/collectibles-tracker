@@ -11,7 +11,8 @@ type ItemRowProps = {
   subtitle: string;
   /** Already formatted with formatMoney. */
   price: string;
-  change: number | null;
+  /** Leave out when the list has no change to show (Search); null shows "—". */
+  change?: number | null;
 };
 
 /** One tappable item in a list: thumbnail, name, subtitle, price and change. */
@@ -25,7 +26,7 @@ export function ItemRow({ href, imageUrl, kind, name, subtitle, price, change }:
       </span>
       <span className={styles.numbers}>
         <span className={styles.price}>{price}</span>
-        <PriceChange change={change} />
+        {change !== undefined && <PriceChange change={change} />}
       </span>
     </Link>
   );

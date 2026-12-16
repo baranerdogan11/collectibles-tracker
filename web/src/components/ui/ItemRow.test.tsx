@@ -23,4 +23,11 @@ describe('ItemRow', () => {
     expect(link).toHaveTextContent('$812.00');
     expect(link).toHaveTextContent('+4.2%');
   });
+
+  it('leaves the change line out when the list has no change to show (Search)', () => {
+    renderWithIntl(
+      <ItemRow href="/items/1" imageUrl={null} name="Charizard" subtitle="Skyridge" price="$2,999.99" />,
+    );
+    expect(screen.getByRole('link')).not.toHaveTextContent('—');
+  });
 });

@@ -1,1 +1,20 @@
-{}
+{
+  "page": {
+    "title": "Ara"
+  },
+  "box": {
+    "label": "Kart ve kapalı ürün ara",
+    "placeholder": "Charizard ya da Booster Box deneyin",
+    "hint": "Aramak için en az 2 harf yazın."
+  },
+  "results": {
+    "label": "Arama sonuçları",
+    "count": "{count} sonuç",
+    "noMatchesTitle": "“{query}” için sonuç yok",
+    "noMatchesBody": "Yazımı kontrol edin ya da daha kısa bir ad deneyin."
+  },
+  "error": {
+    "title": "Arama şu anda çalışmıyor",
+    "body": "Bağlantınızı kontrol edip tekrar deneyin."
+  }
+}
