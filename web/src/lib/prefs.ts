@@ -1,3 +1,4 @@
+import 'server-only';
 import { cookies } from 'next/headers';
 import { DEFAULT_PREFS, isCurrency, isLocale, PREF_COOKIES, type Currency, type Locale } from './locales';
 

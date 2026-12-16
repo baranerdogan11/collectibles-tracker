@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const cookieJar = new Map<string, string>();
 
+// server-only throws outside a server build; the test runner is neither.
+vi.mock('server-only', () => ({}));
+
 vi.mock('next/headers', () => ({
   cookies: async () => ({
     get: (name: string) => (cookieJar.has(name) ? { name, value: cookieJar.get(name) } : undefined),

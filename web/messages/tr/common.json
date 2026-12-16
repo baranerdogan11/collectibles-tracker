@@ -8,26 +8,27 @@
     "home": "Ana sayfa",
     "search": "Ara",
     "movers": "Hareketliler",
-    "settings": "Ayarlar"
+    "settings": "Ayarlar",
+    "skipToContent": "İçeriğe geç"
   },
   "change": {
     "up": "yükseldi",
-    "down": "düştü",
-    "flat": "değişmedi"
+    "down": "düştü"
   },
   "pro": {
     "badge": "Pro",
     "lockedHint": "Pro'ya dahil"
   },
   "thumb": {
-    "noImage": "Görsel yok"
+    "noImageOf": "{name} (görsel yok)"
   },
   "state": {
     "loading": "Yükleniyor",
     "errorTitle": "Bir sorun oluştu",
     "errorBody": "Bunu şu anda yükleyemedik.",
     "retry": "Tekrar dene",
-    "emptyTitle": "Henüz bir şey yok"
+    "emptyTitle": "Henüz bir şey yok",
+    "globalError": "Bir sorun oluştu. Lütfen sayfayı yenileyin."
   },
   "placeholder": {
     "comingSoon": "Bu ekran hazırlanıyor.",

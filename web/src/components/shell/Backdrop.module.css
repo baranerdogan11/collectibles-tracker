@@ -9,7 +9,7 @@
 
 .orb {
   position: absolute;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   filter: blur(var(--orb-blur));
   opacity: var(--orb-opacity);
 }

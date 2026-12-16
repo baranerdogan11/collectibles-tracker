@@ -21,3 +21,11 @@ describe('Button', () => {
     expect(link).toHaveClass('ghost');
   });
 });
+
+describe('Button as a link', () => {
+  it('passes aria-label and other attributes through to the link', () => {
+    render(<Button href="/search" aria-label="Open search" data-testid="go" variant="ghost">🔍</Button>);
+    const link = screen.getByRole('link', { name: 'Open search' });
+    expect(link).toHaveAttribute('data-testid', 'go');
+  });
+});

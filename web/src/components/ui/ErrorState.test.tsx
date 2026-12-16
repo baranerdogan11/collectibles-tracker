@@ -13,9 +13,15 @@ describe('ErrorState', () => {
     expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('has no button when there is nothing to retry', () => {
-    renderWithIntl(<ErrorState title="Not found" />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Not found');
+  it('has no button when there is nothing to retry, and no generic body under a custom title', () => {
+    renderWithIntl(<ErrorState title="Not found" titleAs="h1" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Not found' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).not.toHaveTextContent('We couldn’t load this right now.');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('shows a custom body', () => {
+    renderWithIntl(<ErrorState title="Offline" body="Check your connection." />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Check your connection.');
   });
 });

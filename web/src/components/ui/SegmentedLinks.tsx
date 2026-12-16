@@ -7,7 +7,10 @@ type SegmentedLinksProps = {
   options: { label: string; href: string; active: boolean }[];
 };
 
-/** Tabs that are links, so the choice lives in the URL and the back button works. */
+/**
+ * Tabs that are links, so the choice lives in the URL (shareable, survives reload). Switching tabs
+ * replaces the history entry, so Back leaves the screen instead of stepping through every tab.
+ */
 export function SegmentedLinks({ label, options }: SegmentedLinksProps) {
   return (
     <nav aria-label={label} className={styles.group}>

@@ -19,7 +19,7 @@
 }
 
 .blur {
-  filter: blur(6px);
+  filter: blur(var(--blur-teaser));
   opacity: 0.6;
   pointer-events: none;
   user-select: none;

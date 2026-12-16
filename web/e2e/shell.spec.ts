@@ -7,12 +7,11 @@ const SCREENS = [
   { path: '/settings', en: 'Settings', tr: 'Ayarlar' },
 ] as const;
 
+// Compare with the configured viewport, not window.innerWidth: on the phone project Chromium widens
+// the layout viewport to fit wide content, so innerWidth grows with the overflow and hides it.
 async function expectNoSidewaysScroll(page: Page) {
-  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-    scrollWidth: document.body.scrollWidth,
-    innerWidth: window.innerWidth,
-  }));
-  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+  const scrollWidth = await page.evaluate(() => document.body.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize()!.width);
 }
 
 for (const locale of ['en', 'tr'] as const) {
@@ -61,4 +60,12 @@ test('nav is a bottom bar on phones and a side bar on desktop', async ({ page },
     expect(Math.round(box!.height)).toBe(viewport.height);
     expect(box!.width).toBeLessThan(viewport.width / 3);
   }
+});
+
+test('a skip link jumps keyboard users past the nav', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveAttribute('href', '#main');
 });

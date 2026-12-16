@@ -1,24 +1,32 @@
 import Link from 'next/link';
-import type { ButtonHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 import styles from './Button.module.css';
 
-type ButtonProps = {
-  variant?: 'primary' | 'ghost';
-  /** Given an href, the button renders as a link (navigation is a link, actions are buttons). */
-  href?: string;
-} & ButtonHTMLAttributes<HTMLButtonElement>;
+type Variant = { variant?: 'primary' | 'ghost' };
 
-export function Button({ variant = 'primary', href, className, type = 'button', children, ...rest }: ButtonProps) {
+/** Without href: a real <button> (an action). With href: a link styled as a button (navigation). */
+type ButtonProps =
+  | (Variant & { href?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>)
+  | (Variant & { href: string } & AnchorHTMLAttributes<HTMLAnchorElement>);
+
+export function Button(props: ButtonProps) {
+  const { variant = 'primary', className, children } = props;
   const classes = [styles.button, styles[variant], className].filter(Boolean).join(' ');
-  if (href) {
+
+  if (props.href !== undefined) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { variant: _v, className: _c, children: _ch, href, ...anchorProps } = props;
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={classes} {...anchorProps}>
         {children}
       </Link>
     );
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { variant: _v, className: _c, children: _ch, href: _h, type = 'button', ...buttonProps } = props;
   return (
-    <button type={type} className={classes} {...rest}>
+    <button type={type} className={classes} {...buttonProps}>
       {children}
     </button>
   );

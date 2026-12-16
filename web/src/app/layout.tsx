@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/shell/AppShell';
+import { THEME_COLOR } from '@/lib/theme';
 import '@/styles/globals.css';
 
 // Inter, self-hosted by Next.js at build time (no request to Google from the reader's browser).
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0f0c29',
+  themeColor: THEME_COLOR,
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

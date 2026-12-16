@@ -25,7 +25,6 @@ body {
   line-height: 1.5;
   color: var(--text);
   /* No background here: the Backdrop (gradient + orbs) sits behind everything, and a body background would cover it. */
-  overflow-x: hidden;
   overflow-wrap: anywhere;
 }
 
@@ -45,8 +44,25 @@ img {
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  /* An outline (not a box-shadow) so focus stays visible in Windows high-contrast mode. */
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--glass-bg-fallback);
+  color: var(--text);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
 }
 
 .visually-hidden {

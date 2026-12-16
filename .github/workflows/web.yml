@@ -8,6 +8,14 @@ on:
     branches: [main]
     paths: ["web/**", ".github/workflows/web.yml"]
 
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
     runs-on: ubuntu-latest
