@@ -5,6 +5,8 @@ const BASE_URL = `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: './e2e',
+  // e2e/api-down/ (an API that fails) and e2e/live/ (the deployed app) have their own configs.
+  testIgnore: ['**/api-down/**', '**/live/**'],
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,

@@ -20,4 +20,16 @@ ruff check . && pytest -q
 
 Pipeline data lives under `data/` (git-ignored); set `CT_DATA_DIR` to put it elsewhere.
 
-Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase database, API on Vercel).
+## The app
+
+The installable web app (Home, Search, Item detail, Movers, Settings; English and Turkish; USD, GBP, TRY) is in
+[`web/`](web/). Live API: <https://collectibles-tracker-alpha.vercel.app/health>. The app's own address is added
+here after its first deploy ([`docs/DEPLOY.md`](docs/DEPLOY.md#3-vercel-the-app)).
+
+```bash
+cd web && npm ci
+npm run dev                      # http://localhost:3000, reading the live API
+npm run lint && npm run typecheck && npm test && npm run build && npm run e2e
+```
+
+Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md) (Supabase database, API and app on Vercel).

@@ -1,0 +1,47 @@
+{
+  "item_id": "pokemon:tcgp:90083",
+  "name": "TV Reporter",
+  "number": "88/97",
+  "kind": "single",
+  "rarity": "Uncommon",
+  "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/90083_200w.jpg",
+  "url": "https://www.tcgplayer.com/product/90083/pokemon-ex-dragon-tv-reporter",
+  "set_id": "pokemon:tcgp:1376",
+  "set_name": "EX Dragon",
+  "release_date": "2003-11-24",
+  "variants": [
+    {
+      "variant_id": "pokemon:tcgp:90083:reverse-holofoil",
+      "variant": "Reverse Holofoil",
+      "last_date": "2026-12-15",
+      "market": 325.26,
+      "low": 200.0,
+      "high": 933.98,
+      "change_7d": 25.0208015441895,
+      "change_30d": null,
+      "reading": {
+        "usual_low": 12.5,
+        "typical": 25.05,
+        "usual_high": 50.0,
+        "position": 8.34027,
+        "trend": "rising",
+        "line_trend": "Rising: +1198% in 30 days.",
+        "line_position": "Above its usual 3-month range ($12 to $50).",
+        "suggestion": {
+          "locked": true
+        }
+      }
+    },
+    {
+      "variant_id": "pokemon:tcgp:90083:normal",
+      "variant": "Normal",
+      "last_date": "2026-12-15",
+      "market": 0.38,
+      "low": 0.18,
+      "high": 3.25,
+      "change_7d": 0.0,
+      "change_30d": -0.0256410241127014,
+      "reading": null
+    }
+  ]
+}
