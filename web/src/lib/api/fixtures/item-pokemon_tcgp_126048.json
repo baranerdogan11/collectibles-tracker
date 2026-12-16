@@ -1,0 +1,36 @@
+{
+  "item_id": "pokemon:tcgp:126048",
+  "name": "Sun & Moon Booster Box",
+  "number": null,
+  "kind": "sealed",
+  "rarity": null,
+  "image_url": "https://tcgplayer-cdn.tcgplayer.com/product/126048_200w.jpg",
+  "url": "https://www.tcgplayer.com/product/126048/pokemon-sm-base-set-sun-and-moon-booster-box",
+  "set_id": "pokemon:tcgp:1863",
+  "set_name": "SM Base Set",
+  "release_date": "2017-02-03",
+  "variants": [
+    {
+      "variant_id": "pokemon:tcgp:126048:normal",
+      "variant": "Normal",
+      "last_date": "2026-12-15",
+      "market": 1035.58,
+      "low": 1099.0,
+      "high": 5000.0,
+      "change_7d": 0.0,
+      "change_30d": 0.00265288352966309,
+      "reading": {
+        "usual_low": 994.714,
+        "typical": 1015.71,
+        "usual_high": 1035.58,
+        "position": 1.0,
+        "trend": "steady",
+        "line_trend": "Steady: +0% in 30 days.",
+        "line_position": "Near the top of its usual 3-month range ($995 to $1,036).",
+        "suggestion": {
+          "locked": true
+        }
+      }
+    }
+  ]
+}
