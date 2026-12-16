@@ -79,3 +79,12 @@ the size of a move whatever its sign.
 Rank inside a CTE, then `select ... from ranked where rank <= %(limit)s`. You can't filter on a window function in
 the same `select` that computes it, which is why the extra step exists.
 </details>
+
+## Later change: two clean-up rules (Feature 5)
+
+The first live list was topped by cheap, rarely traded cards, such as Reverse Holofoils that went from $0.48 to
+$10.24 on a single odd sale. Two rules now keep them out. The **start price must be at least $5** too, not only
+today's price. And the card needs **a price on at least 5 days of the window**: in the last 8 days of its
+`price_series` row for the 7-day list, or the last 31 for the 30-day list. Step 2 counts those days with a
+`lateral` join, which runs the count only for cards that already passed the $5 rules, because each count has to
+unpack the whole price row. The tests for both rules are at the bottom of `tests/test_movers.py`.
