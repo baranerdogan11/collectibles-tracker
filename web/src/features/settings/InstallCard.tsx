@@ -1,16 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/Button';
 import { GlassCard } from '@/components/ui/GlassCard';
 import styles from './InstallCard.module.css';
-
-/** Chrome, Edge and Samsung Internet fire this when the app can be installed. Not in TypeScript's DOM types yet. */
-type InstallPromptEvent = Event & {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-};
+import { getInstallState, getServerInstallState, promptInstall, subscribeToInstall } from './installPrompt';
 
 type Platform = 'menu' | 'ios' | 'installed';
 
@@ -18,8 +13,8 @@ type Platform = 'menu' | 'ios' | 'installed';
 function readPlatform(): Platform {
   const nav = navigator as Navigator & { standalone?: boolean };
   if (window.matchMedia?.('(display-mode: standalone)').matches || nav.standalone === true) return 'installed';
-  // Only Safari on iPhone and iPad has navigator.standalone. It never fires the install prompt.
-  if ('standalone' in nav) return 'ios';
+  // Safari has navigator.standalone (on Mac too); a touch screen tells iPhone and iPad apart. It has no install prompt.
+  if ('standalone' in nav && navigator.maxTouchPoints > 0) return 'ios';
   return 'menu';
 }
 
@@ -38,35 +33,9 @@ export function InstallCard() {
   // useSyncExternalStore: the server's HTML and the browser's first render both use 'menu', then the browser's
   // real answer replaces it, so React never sees two different pages.
   const platform = useSyncExternalStore(subscribeToDisplayMode, readPlatform, () => 'menu' as const);
-  const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
-  const [justInstalled, setJustInstalled] = useState(false);
+  const { canPrompt, installed } = useSyncExternalStore(subscribeToInstall, getInstallState, getServerInstallState);
 
-  useEffect(() => {
-    function onPrompt(event: Event) {
-      event.preventDefault(); // keep Chrome's own mini bar away; the button below opens the same dialog
-      setPromptEvent(event as InstallPromptEvent);
-    }
-    function onInstalled() {
-      setPromptEvent(null);
-      setJustInstalled(true);
-    }
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
-
-  async function install() {
-    if (!promptEvent) return;
-    await promptEvent.prompt();
-    const { outcome } = await promptEvent.userChoice;
-    setPromptEvent(null); // a prompt event works only once
-    if (outcome === 'accepted') setJustInstalled(true);
-  }
-
-  const mode = justInstalled || platform === 'installed' ? 'installed' : promptEvent ? 'prompt' : platform;
+  const mode = installed || platform === 'installed' ? 'installed' : canPrompt ? 'prompt' : platform;
 
   return (
     <GlassCard as="section" aria-labelledby="install-title" className={styles.card}>
@@ -78,7 +47,7 @@ export function InstallCard() {
       ) : (
         <>
           <p className={styles.body}>{t('body')}</p>
-          {mode === 'prompt' && <Button onClick={install}>{t('button')}</Button>}
+          {mode === 'prompt' && <Button onClick={() => void promptInstall()}>{t('button')}</Button>}
           {mode === 'ios' && <p className={styles.hint}>{t('iosHint')}</p>}
           {mode === 'menu' && <p className={styles.hint}>{t('otherHint')}</p>}
         </>

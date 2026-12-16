@@ -46,12 +46,16 @@ class FakeCacheStorage {
   }
 }
 
-function loadWorker() {
+const OFFLINE_HTML =
+  '<html><head><link rel="stylesheet" href="/_next/static/css/app.css"></head>' +
+  '<body><script src="/_next/static/chunks/main.js" async></script><script src="/_next/static/chunks/main.js"></script></body></html>';
+
+function loadWorker(scriptUrl = '/sw.js?v=build1') {
   const listeners = new Map<string, (event: unknown) => void>();
   const caches = new FakeCacheStorage();
   const fetch = vi.fn<(request: FakeRequest) => Promise<Response>>();
   const self = {
-    location: new URL('/sw.js', ORIGIN),
+    location: new URL(scriptUrl, ORIGIN),
     addEventListener: (type: string, fn: (event: unknown) => void) => listeners.set(type, fn),
     skipWaiting: vi.fn().mockResolvedValue(undefined),
     clients: { claim: vi.fn().mockResolvedValue(undefined) },
@@ -80,22 +84,39 @@ describe('service worker (public/sw.js)', () => {
   let sw: ReturnType<typeof loadWorker>;
   beforeEach(() => {
     sw = loadWorker();
+    // During install the worker downloads the offline page itself, to read which build files it needs.
+    sw.fetch.mockImplementation(async (req) =>
+      new Response(String(req).endsWith('/offline') || (req as FakeRequest).url?.endsWith('/offline') ? OFFLINE_HTML : 'x'),
+    );
   });
 
   it('stores the offline page and the app icons when it installs, then takes over at once', async () => {
     await sw.lifecycle('install');
-    expect(await sw.caches.match('/offline')).toBeDefined();
+    expect(await (await sw.caches.match('/offline'))!.text()).toBe(OFFLINE_HTML);
     expect(await sw.caches.match('/icons/icon-192.png')).toBeDefined();
     expect(sw.self.skipWaiting).toHaveBeenCalled();
   });
 
+  it('also stores the build files the offline page needs, so it shows styled and its button works', async () => {
+    await sw.lifecycle('install');
+    expect(await sw.caches.match('/_next/static/css/app.css')).toBeDefined();
+    expect(await sw.caches.match('/_next/static/chunks/main.js')).toBeDefined();
+  });
+
+  it('names its caches after the build it came with (sw.js?v=…), so each deploy starts clean', async () => {
+    await sw.lifecycle('install');
+    expect(await sw.caches.keys()).toEqual(expect.arrayContaining(['ct-shell-build1', 'ct-static-build1']));
+  });
+
   it('removes its own old caches when a new version activates, and leaves other caches alone', async () => {
     await sw.caches.open('ct-shell-old');
+    await sw.caches.open('ct-static-old');
     await sw.caches.open('someone-else');
     await sw.lifecycle('install');
     await sw.lifecycle('activate');
     const names = await sw.caches.keys();
     expect(names).not.toContain('ct-shell-old');
+    expect(names).not.toContain('ct-static-old');
     expect(names).toContain('someone-else');
     expect(names.some((n) => n.startsWith('ct-shell-'))).toBe(true);
     expect(sw.self.clients.claim).toHaveBeenCalled();
@@ -113,7 +134,7 @@ describe('service worker (public/sw.js)', () => {
     await sw.lifecycle('install');
     sw.fetch.mockRejectedValue(new TypeError('Failed to fetch'));
     const answer = await sw.request('/items/pokemon_tcgp_1', { mode: 'navigate' });
-    expect(await answer!.text()).toBe('precached /offline');
+    expect(await answer!.text()).toBe(OFFLINE_HTML);
   });
 
   it('keeps build files (/_next/static) after the first load and serves them from storage next time', async () => {

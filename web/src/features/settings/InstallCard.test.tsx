@@ -2,6 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InstallCard } from './InstallCard';
+import { listenForInstallPrompt, resetInstallStateForTests } from './installPrompt';
 import { renderWithSettings } from './renderWithSettings';
 
 function stubDisplayMode(standalone: boolean) {
@@ -25,9 +26,16 @@ function installPromptEvent(outcome: 'accepted' | 'dismissed') {
 }
 
 describe('InstallCard', () => {
-  beforeEach(() => stubDisplayMode(false));
+  let stopListening: () => void;
+  beforeEach(() => {
+    stubDisplayMode(false);
+    stopListening = listenForInstallPrompt(); // the root layout does this in the app (PwaSetup)
+  });
   afterEach(() => {
+    stopListening();
+    resetInstallStateForTests();
     delete (navigator as { standalone?: boolean }).standalone;
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 0, configurable: true });
   });
 
   it('offers a hint for the browser menu until the browser says it can install', () => {
@@ -61,6 +69,12 @@ describe('InstallCard', () => {
     expect(screen.getByText(/in your browser’s menu/)).toBeInTheDocument();
   });
 
+  it('shows the Install button even when the offer came before Settings opened', () => {
+    window.dispatchEvent(installPromptEvent('accepted'));
+    renderWithSettings(<InstallCard />);
+    expect(screen.getByRole('button', { name: 'Install app' })).toBeInTheDocument();
+  });
+
   it('says the app is installed when it runs as an installed app', () => {
     stubDisplayMode(true);
     renderWithSettings(<InstallCard />);
@@ -69,7 +83,14 @@ describe('InstallCard', () => {
 
   it('explains Add to Home Screen on iPhone and iPad, where there is no install prompt', () => {
     (navigator as { standalone?: boolean }).standalone = false;
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
     renderWithSettings(<InstallCard />);
     expect(screen.getByText(/tap Share, then “Add to Home Screen”/)).toBeInTheDocument();
+  });
+
+  it('gives Safari on a Mac (no touch screen) the browser-menu hint, not the iPhone one', () => {
+    (navigator as { standalone?: boolean }).standalone = false;
+    renderWithSettings(<InstallCard />);
+    expect(screen.getByText(/in your browser’s menu/)).toBeInTheDocument();
   });
 });

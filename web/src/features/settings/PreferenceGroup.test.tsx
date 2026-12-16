@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithSettings } from './renderWithSettings';
@@ -60,5 +60,25 @@ describe('PreferenceGroup', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Turkish lira (₺)' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Couldn’t save that'));
     expect(screen.getByRole('radio', { name: 'US dollar ($)' })).toBeChecked();
+  });
+
+  it('lets the latest click win when an older save answers late', async () => {
+    let failSlowSave: (value: { ok: boolean }) => void = () => {};
+    setPreference
+      .mockImplementationOnce(() => new Promise((resolve) => (failSlowSave = resolve))) // GBP: slow, will fail
+      .mockResolvedValueOnce({ ok: true }); // TRY: fast, succeeds
+    renderGroup();
+    await userEvent.click(screen.getByRole('radio', { name: 'British pound (£)' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Turkish lira (₺)' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
+    await act(async () => failSlowSave({ ok: false }));
+    expect(screen.getByRole('radio', { name: 'Turkish lira (₺)' })).toBeChecked();
+    expect(screen.getByRole('status')).toHaveTextContent('Saved');
+  });
+
+  it('follows a new saved value from the server', () => {
+    const { rerender } = renderGroup();
+    rerender(<PreferenceGroup setting="currency" legend="Currency" options={CURRENCIES} current="TRY" />);
+    expect(screen.getByRole('radio', { name: 'Turkish lira (₺)' })).toBeChecked();
   });
 });
