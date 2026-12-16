@@ -2,14 +2,15 @@
 
 1. migrate          apply any new migrations (ct/db.py)
 2. build            DuckDB reads silver Parquet and the latest gold readings/forecasts
-3. load             fresh copies of the six tables in the `staging` schema, filled with COPY (Postgres's bulk load)
-4. check            row counts within MAX_CHANGE of the live tables, no orphans, no empty prices
+3. load             fresh copies of the seven tables in the `staging` schema, filled with COPY (Postgres's bulk load)
+4. check            row counts within MAX_CHANGE of the live tables (not fx_rates), no orphans, no empty prices
 5. swap             one transaction moves the live tables out and the staging tables in, then drops the old ones
 
 The app keeps reading yesterday's tables until the swap commits; a failure at any step leaves them untouched.
 Variants: priced in the last ACTIVE_DAYS days and belonging to an item in the catalogue. Chart history: everything
 since the first price for variants that ever reached FULL_HISTORY_MIN_PRICE, the last SHORT_HISTORY_DAYS days for
-the rest. Every night's full data stays in R2; Postgres holds only what screens need.
+the rest. Exchange rates: the last FX_DAYS days of silver/fx_rates.parquet (ct/sources/fx.py); a night with no
+rates file keeps the live rates. Every night's full data stays in R2; Postgres holds only what screens need.
 
 usage: python -m ct.publish     (exit 1 when the publish failed; set PUBLISH_FORCE=1 to accept a big count change)
 """
@@ -24,11 +25,13 @@ import psycopg
 
 from ct import db, paths
 
-TABLES = ["sets", "items", "variants", "price_series", "readings", "forecasts"]
+TABLES = ["sets", "items", "variants", "price_series", "readings", "forecasts", "fx_rates"]
 ACTIVE_DAYS = 30
 FULL_HISTORY_MIN_PRICE = 5.0
 SHORT_HISTORY_DAYS = 365
 MAX_CHANGE = 0.05          # a table whose row count moves more than 5% since last night stops the publish
+NO_CHANGE_CHECK = {"fx_rates"}  # two rows a working day: its count moves by design, so MAX_CHANGE would trip
+FX_DAYS = 30
 BATCH = 5000
 DUCKDB_MEMORY = "2GB"
 SERIES_PARTS = 8
@@ -46,6 +49,16 @@ def _obs() -> str:
 
 def _silver(name: str) -> str:
     return (paths.silver_dir() / f"{name}.parquet").as_posix()
+
+
+def _fx_query() -> list[str]:
+    """The last FX_DAYS days of exchange rates, or no query at all before the first rates arrive."""
+    f = paths.silver_dir() / "fx_rates.parquet"
+    if not f.exists():
+        return []
+    fx = f"(select cast(date as date) d, currency, per_usd from read_parquet('{f.as_posix()}'))"
+    return [f"select d, currency, per_usd from {fx} where d > (select max(d) from {fx}) - {FX_DAYS} "
+            f"order by d, currency"]
 
 
 def build_queries() -> dict[str, list[str]]:
@@ -90,6 +103,7 @@ def build_queries() -> dict[str, list[str]]:
             left join o o30 on o30.variant_id = v.variant_id and o30.d = v.last_date - 30
             order by v.variant_id"""],
         "price_series": [series.format(part=i) for i in range(SERIES_PARTS)],
+        "fx_rates": _fx_query(),
     }
 
 
@@ -161,6 +175,13 @@ def load(conn: psycopg.Connection) -> dict[str, int]:
                                f"(select 1 from staging.variants v where v.variant_id = x.variant_id)").rowcount
         counts[t] -= dropped
         counts[f"{t}_not_listed"] = dropped
+    # Exchange rates come from a different source (Frankfurter) than prices. When none arrived at all, keep the
+    # live ones rather than leave the app without rates; /fx reports their date, so they never pass for new.
+    carried = 0
+    if counts["fx_rates"] == 0:
+        carried = conn.execute("insert into staging.fx_rates select * from public.fx_rates").rowcount
+        counts["fx_rates"] = carried
+    counts["fx_rates_carried_over"] = carried
     return counts
 
 
@@ -186,7 +207,7 @@ def check(conn: psycopg.Connection, counts: dict[str, int], force: bool = False)
         if n:
             problems.append(f"{n} {what}")
     if not force:
-        for t in TABLES:
+        for t in (t for t in TABLES if t not in NO_CHANGE_CHECK):
             live = conn.execute(f"select count(*) from public.{t}").fetchone()[0]
             if live and abs(counts[t] - live) / live > MAX_CHANGE:
                 problems.append(f"{t}: {live} rows live, {counts[t]} new (more than {MAX_CHANGE:.0%} change)")

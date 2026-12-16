@@ -15,6 +15,7 @@ slug>`, `set_id = pokemon:tcgp:<groupId>`. Prices are TCGplayer market prices in
 | `items.parquet` | one row per card or sealed product in the latest catalogue (digital code cards excluded) | `item_id` | `category`, `kind` (`single` or `sealed`), `set_id`, `name`, `number`, `rarity` (null for sealed), `image_url`, `url`, `source`, `source_item_id` |
 | `variants.parquet` | one row per priced version of an item ever seen | `variant_id` | `item_id`, `variant` (Normal, Holofoil, Reverse Holofoil, 1st Edition…) |
 | `price_obs/month=YYYY-MM/data.parquet` | one row per variant per price date | (`variant_id`, `date`) | `item_id`, `variant`, `source`, `currency`, `market`, `low`, `mid`, `high`, `direct_low` |
+| `fx_rates.parquet` | one row per ECB publishing day and currency (`GBP`, `TRY`), from the first nightly run that had them | (`date`, `currency`) | `per_usd` (1 USD = `per_usd` units). Written by `ct/sources/fx.py` (Frankfurter); a weekend run rewrites Friday's rows |
 
 Price rows whose item is no longer in the catalogue (orphans) are kept: their history still trains the model.
 
@@ -57,9 +58,11 @@ R2 stays the source of truth; Postgres holds only what the app's screens need.
 | `price_series` | variant | `prices[1]` is `start_date`, then one value per day, null = no price. Full history for variants that ever reached $5, the last 365 days for the rest |
 | `readings` | variant with a reading | latest night of `gold/readings` |
 | `forecasts` | variant and horizon | latest night of `gold/forecasts` |
+| `fx_rates` | ECB publishing day and currency | last 30 days of `silver/fx_rates.parquet`; `GET /fx` serves the latest day. A night with no rates file keeps the live rows (`fx_rates_carried_over` in the counts) |
 | `publish_log` | successful publish | price date and row counts; never swapped |
 
-How a publish stays safe: the six tables are loaded into a `staging` schema, checked (no empty tables, no orphans,
-row counts within 5% of the live tables unless `PUBLISH_FORCE=1`), then swapped into `public` in one transaction.
+How a publish stays safe: the seven tables are loaded into a `staging` schema, checked (no empty market tables, no
+orphans, row counts within 5% of the live tables unless `PUBLISH_FORCE=1`; `fx_rates` is exempt, as its two rows a
+day move its count by design), then swapped into `public` in one transaction.
 Readers see the old night until the swap commits. At about real size (45,000 variants) the database is about 112 MB
 and a publish takes about a minute.

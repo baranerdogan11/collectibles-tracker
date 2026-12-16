@@ -6,6 +6,7 @@ GET /items/{item_id}                 one item, its variants, latest prices and t
 GET /variants/{id}/history?range=1y  the chart: daily prices as one compact list, plus the usual range band
 GET /movers?window=7&kind=sealed     biggest risers and fallers (Baran's query, api/queries/movers.sql)
 GET /variants/{id}/forecast          the forecast fan: paid, so {"locked": true} for now
+GET /fx                              today's exchange rates: how many GBP and TRY one US dollar buys
 
 Paid fields (the suggestion and the forecast) go through api/entitlements.py, the only place that decides.
 Every request writes one JSON log line: method, path, status, milliseconds.
@@ -114,3 +115,16 @@ def forecast(conn: Conn, variant_id: str, request: Request):
     if not rows:
         raise HTTPException(404, "no forecast for this variant")
     return {"variant_id": variant_id, "locked": False, "horizons": rows}
+
+
+@app.get("/fx")
+def fx_rates(conn: Conn):
+    """The latest day's rates. On a weekend or ECB holiday that day is the last working day, and `date` says so."""
+    try:
+        rows = conn.execute(query("fx")).fetchall()
+    except psycopg.errors.UndefinedTable:   # the API deploys at merge; the table arrives with the next publish
+        rows = []
+    if not rows:
+        raise HTTPException(503, "no exchange rates yet")
+    return {"date": rows[0]["date"], "base": "USD",
+            "rates": {"USD": 1.0, **{r["currency"]: r["per_usd"] for r in rows}}}

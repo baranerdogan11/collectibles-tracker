@@ -54,6 +54,12 @@ jobs:
           aws s3 sync "s3://$R2_BUCKET/data" data/ --endpoint-url "$R2_ENDPOINT" --only-show-errors \
             --exclude "bronze/*" \
             --include "bronze/pokemon/tcgcsv/$last-*" --include "bronze/pokemon/tcgcsv/$this-*"
+      # Today's GBP and TRY rates (ECB via Frankfurter) into silver/fx_rates.parquet, pushed to R2 with silver.
+      # Reported only: if Frankfurter is down, the prices still go out and the app keeps the last rates it has.
+      - name: Fetch exchange rates
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python -m ct.sources.fx
       - name: Run the pipeline
         run: python -m ct.pipeline.run
       # Push order matters: bronze's _SUCCESS marker ends further work on a day, so it lands last.

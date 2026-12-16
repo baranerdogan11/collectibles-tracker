@@ -67,7 +67,7 @@ def standard(n_days: int = 40) -> dict:
 
 
 def test_migrations_run_once(pg):
-    assert db.migrate(pg) == ["001_market.sql"]
+    assert db.migrate(pg) == ["001_market.sql", "002_fx.sql"]
     assert db.migrate(pg) == []
 
 
@@ -76,7 +76,8 @@ def test_publish_loads_live_variants_with_their_history(data_dir, pg):
     out = publish.run(pg)
     assert out["price_date"] == TODAY.isoformat()
     assert out["counts"] == {"sets": 1, "items": 4, "variants": 3, "price_series": 3, "readings": 2, "forecasts": 4,
-                             "readings_not_listed": 0, "forecasts_not_listed": 0}
+                             "readings_not_listed": 0, "forecasts_not_listed": 0,
+                             "fx_rates": 0, "fx_rates_carried_over": 0}
     v = {r[0]: r for r in pg.execute("select variant_id, market, market_7d_ago, market_30d_ago, last_date "
                                      "from variants")}
     assert set(v) == {"pricey", "cheap", "gappy"}
