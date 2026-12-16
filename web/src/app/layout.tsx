@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/shell/AppShell';
+import { PwaSetup } from '@/features/settings/PwaSetup';
 import { getFx } from '@/lib/api/server';
 import { MoneyProvider } from '@/lib/money/MoneyProvider';
 import { getPrefs } from '@/lib/prefs';
@@ -36,6 +37,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <AppShell>{children}</AppShell>
           </MoneyProvider>
         </NextIntlClientProvider>
+        {/* Install-as-app (T9): install offer and service worker (public/sw.js). */}
+        <PwaSetup />
       </body>
     </html>
   );
