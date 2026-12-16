@@ -1,0 +1,35 @@
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-4);
+  border: var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-fallback);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background var(--motion-fast) ease;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .entry {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+  }
+}
+
+.entry:hover {
+  background: var(--glass-bg-strong);
+}
+
+.entry svg {
+  flex: none;
+}
+
+.placeholder {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

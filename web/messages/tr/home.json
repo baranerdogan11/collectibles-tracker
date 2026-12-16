@@ -1,1 +1,19 @@
-{}
+{
+  "title": "Ana sayfa",
+  "priceDate": "{date} itibarıyla fiyatlar",
+  "search": {
+    "label": "Kart ve kapalı kutu ürün ara",
+    "placeholder": "Kart ve kapalı kutu ürün ara…"
+  },
+  "movers": {
+    "risersTitle": "En çok yükselenler",
+    "fallersTitle": "En çok düşenler",
+    "window": "Son 7 gün",
+    "empty": "Bu hafta büyük bir hareket yok.",
+    "seeAll": "Tüm hareketlileri gör"
+  },
+  "collection": {
+    "title": "Koleksiyonun",
+    "body": "Sahip olduklarını ve bugünkü değerlerini takip et. Bu özellik yakında, girişle birlikte geliyor."
+  }
+}
