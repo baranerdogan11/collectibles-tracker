@@ -19,6 +19,11 @@ describe('VariantPicker', () => {
     expect(normal).not.toHaveAttribute('aria-current');
   });
 
+  it('names a variant without a name by its place, never by its raw id', () => {
+    renderItem(<VariantPicker itemId="x" variants={[first, { ...first, variant_id: 'x:2', variant: null }]} activeId="x:2" range="1y" />);
+    expect(screen.getByRole('link', { name: 'Version 2' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('shows nothing to pick when there is only one variant', () => {
     renderItem(<VariantPicker itemId="x" variants={variants.slice(0, 1)} activeId={first.variant_id} range="1y" />);
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();

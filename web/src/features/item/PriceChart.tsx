@@ -29,7 +29,7 @@ type PriceChartProps = {
 const CHART_HEIGHT = 240;
 const ZONE_CLASS: Record<Zone, string | undefined> = { good: styles.zoneGood, fair: styles.zoneFair, pricey: styles.zonePricey };
 // Recharts writes the tick colour inline, so it is handed over here, still as a token.
-const TICK = { fill: 'var(--text-muted)', fontSize: 12 };
+const TICK = { fill: 'var(--text-muted)', fontSize: 'var(--text-xs)' };
 const ZONE_LABEL = { good: 'zoneGood', fair: 'zoneFair', pricey: 'zonePricey' } as const;
 
 const tickFormats = new Map<string, Intl.DateTimeFormat>();
@@ -44,6 +44,11 @@ function tickDate(iso: string, locale: Locale, short: boolean): string {
     tickFormats.set(key, fmt);
   }
   return fmt.format(new Date(`${iso}T00:00:00Z`));
+}
+
+/** True when a priced day has no priced day right before or after it. */
+function isolated(points: ChartPoint[], i: number): boolean {
+  return points[i]?.price != null && points[i - 1]?.price == null && points[i + 1]?.price == null;
 }
 
 /** Four evenly spaced price labels, minus any that would read the same once formatted ("$0.24", "$0.24"). */
@@ -132,7 +137,14 @@ export function PriceChart({ history, showZones }: PriceChartProps) {
               dataKey="price"
               stroke="currentColor"
               strokeWidth={2}
-              dot={false}
+              // A day with no priced neighbour makes no line, so it gets a dot or it would be invisible.
+              dot={(dot: { cx?: number; cy?: number; index: number }) =>
+                isolated(points, dot.index) && dot.cx !== undefined && dot.cy !== undefined ? (
+                  <circle key={dot.index} data-lone-price className={styles.loneDot} cx={dot.cx} cy={dot.cy} r={3} />
+                ) : (
+                  <g key={dot.index} />
+                )
+              }
               connectNulls={false}
               isAnimationActive={false}
               className={styles.line}

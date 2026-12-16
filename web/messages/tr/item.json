@@ -7,7 +7,8 @@
     "number": "No. {number}"
   },
   "variant": {
-    "label": "Sürüm"
+    "label": "Sürüm",
+    "unnamed": "Sürüm {number}"
   },
   "chart": {
     "title": "Fiyat geçmişi",

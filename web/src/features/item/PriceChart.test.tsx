@@ -56,6 +56,22 @@ describe('PriceChart', () => {
     expect(line!.getAttribute('d')!.match(/M/g)).toHaveLength(2);
   });
 
+  it('shows a lone priced day as a dot, since one point makes no line', () => {
+    for (const prices of [[5], [null, 5, null], [4, 4, null, 5, null, 6, 6]]) {
+      const history: History = { ...box, start_date: '2026-12-01', prices, big_moves: [] };
+      const { container, unmount } = renderItem(<PriceChart history={history} showZones={false} />);
+      expect(container.querySelectorAll('[data-lone-price]'), JSON.stringify(prices)).toHaveLength(1);
+      unmount();
+    }
+  });
+
+  it('still draws three zones (and a typical line) when the usual range is a single price', () => {
+    const history: History = { ...box, usual_range: { low: 100, typical: 100, high: 100 }, start_date: '2026-12-01', prices: [90, 100, 110], big_moves: [] };
+    const { container } = renderItem(<PriceChart history={history} showZones />);
+    expect(container.querySelectorAll('[data-zone]')).toHaveLength(3);
+    expect(container.querySelector('[data-typical]')).not.toBeNull();
+  });
+
   it('marks big one-day moves with dots', () => {
     const history: History = { ...box, start_date: '2026-12-01', prices: [100, 130, 131], big_moves: ['2026-12-02'] };
     const { container } = renderItem(<PriceChart history={history} showZones />);

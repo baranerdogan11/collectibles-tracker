@@ -20,6 +20,8 @@ export function ForecastPanel({ forecast, money }: ForecastPanelProps) {
       <h2 className={styles.title}>{t('title')}</h2>
       {!forecast ? (
         <p className={styles.muted}>{t('unavailable')}</p>
+      ) : forecast.horizons.length === 0 ? (
+        <p className={styles.muted}>{t('notEnoughSignal')}</p>
       ) : (
         <ul className={styles.list}>
           {forecast.horizons.map((h) => (

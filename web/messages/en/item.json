@@ -7,7 +7,8 @@
     "number": "No. {number}"
   },
   "variant": {
-    "label": "Version"
+    "label": "Version",
+    "unnamed": "Version {number}"
   },
   "chart": {
     "title": "Price history",

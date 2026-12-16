@@ -17,8 +17,8 @@ export function VariantPicker({ itemId, variants, activeId, range }: VariantPick
   return (
     <SegmentedLinks
       label={t('label')}
-      options={variants.map((v) => ({
-        label: v.variant ?? v.variant_id,
+      options={variants.map((v, i) => ({
+        label: v.variant ?? t('unnamed', { number: i + 1 }),
         href: itemHref(itemId, { variant: v.variant_id, range }),
         active: v.variant_id === activeId,
       }))}

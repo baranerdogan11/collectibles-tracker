@@ -34,6 +34,12 @@ describe('ForecastPanel', () => {
     expect(screen.getByText('Not enough signal to forecast this far.')).toBeInTheDocument();
   });
 
+  it('says there is not enough signal when an unlocked forecast has no horizons', () => {
+    renderItem(<ForecastPanel forecast={{ variant_id: 'x', locked: false, horizons: [] }} money={moneyFor()} />);
+    expect(screen.getByText('Not enough signal to forecast this far.')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
+
   it('says so when the forecast could not be loaded', () => {
     renderItem(<ForecastPanel forecast={null} money={moneyFor()} />);
     expect(screen.getByText('The forecast couldn’t be loaded right now.')).toBeInTheDocument();
