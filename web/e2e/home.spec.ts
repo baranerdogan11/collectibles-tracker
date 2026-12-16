@@ -20,8 +20,8 @@ const TEXT = {
     risers: 'En çok yükselenler',
     fallers: 'En çok düşenler',
     seeAll: 'Tüm hareketlileri gör',
-    search: 'Kart ve kapalı kutu ürün ara',
-    collection: 'Koleksiyonun',
+    search: 'Kart ve kapalı ürün ara',
+    collection: 'Koleksiyonunuz',
   },
 } as const;
 
