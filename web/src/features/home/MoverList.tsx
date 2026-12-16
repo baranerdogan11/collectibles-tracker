@@ -20,7 +20,8 @@ export function MoverList({ title, rows }: MoverListProps) {
         <span className={styles.window}>{t('movers.window')}</span>
       </header>
       {rows.length > 0 ? (
-        <ol className={styles.list}>
+        // role="list" keeps list semantics in Safari/VoiceOver, which drops them for unstyled lists.
+        <ol className={styles.list} role="list">
           {rows.map(({ key, ...row }) => (
             <li key={key}>
               <ItemRow {...row} />

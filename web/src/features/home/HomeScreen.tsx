@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { CollectionCard } from './CollectionCard';
 import { HomeHeader } from './HomeHeader';
 import { MoverList } from './MoverList';
+import { MoversGrid } from './MoversGrid';
 import type { MoverRow } from './moverRow';
 import { SearchEntry } from './SearchEntry';
 import styles from './HomeScreen.module.css';
@@ -21,10 +22,10 @@ export function HomeScreen({ priceDate, risers, fallers }: HomeScreenProps) {
     <div className={styles.page}>
       <HomeHeader priceDate={priceDate} />
       <SearchEntry />
-      <div className={styles.movers}>
+      <MoversGrid>
         <MoverList title={t('movers.risersTitle')} rows={risers} />
         <MoverList title={t('movers.fallersTitle')} rows={fallers} />
-      </div>
+      </MoversGrid>
       <div className={styles.seeAll}>
         <Button href="/movers" variant="ghost">
           {t('movers.seeAll')}

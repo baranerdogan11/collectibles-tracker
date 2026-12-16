@@ -1,9 +1,9 @@
 {
   "title": "Ana sayfa",
-  "priceDate": "Fiyatlar: {date}",
+  "priceDate": "{date} itibarıyla fiyatlar",
   "search": {
-    "label": "Kart ve kutu ürünü ara",
-    "placeholder": "Kart ve kutu ürünü ara…"
+    "label": "Kart ve kapalı kutu ürün ara",
+    "placeholder": "Kart ve kapalı kutu ürün ara…"
   },
   "movers": {
     "risersTitle": "En çok yükselenler",

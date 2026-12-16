@@ -16,11 +16,11 @@ const TEXT = {
   },
   tr: {
     title: 'Ana sayfa',
-    date: 'Fiyatlar: 15 Ara 2026',
+    date: '15 Ara 2026 itibarıyla fiyatlar',
     risers: 'En çok yükselenler',
     fallers: 'En çok düşenler',
     seeAll: 'Tüm hareketlileri gör',
-    search: 'Kart ve kutu ürünü ara',
+    search: 'Kart ve kapalı kutu ürün ara',
     collection: 'Koleksiyonun',
   },
 } as const;

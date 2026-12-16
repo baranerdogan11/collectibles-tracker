@@ -35,7 +35,7 @@ describe('HomeScreen', () => {
   it('speaks Turkish', () => {
     renderHome(<HomeScreen priceDate="15 Ara 2026" risers={rows('up', 1)} fallers={[]} />, { locale: 'tr' });
     expect(screen.getByRole('heading', { level: 1, name: 'Ana sayfa' })).toBeInTheDocument();
-    expect(screen.getByText('Fiyatlar: 15 Ara 2026')).toBeInTheDocument();
+    expect(screen.getByText('15 Ara 2026 itibarıyla fiyatlar')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'En çok yükselenler' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Tüm hareketlileri gör' })).toHaveAttribute('href', '/movers');
   });

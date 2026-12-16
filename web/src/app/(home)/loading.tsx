@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { MoversGrid } from '@/features/home/MoversGrid';
 import { HomeHeader } from '@/features/home/HomeHeader';
 import { SearchEntry } from '@/features/home/SearchEntry';
 import styles from './loading.module.css';
@@ -12,13 +13,13 @@ const ROWS = [0, 1, 2, 3, 4];
 export default function HomeLoading() {
   const t = useTranslations('common');
   return (
-    <div className={styles.page} aria-busy="true">
+    <div className={styles.page}>
       <HomeHeader priceDate={null} />
       <SearchEntry />
       <p className="visually-hidden" role="status">
         {t('state.loading')}
       </p>
-      <div className={styles.movers}>
+      <MoversGrid busy>
         {[0, 1].map((card) => (
           <GlassCard key={card} padding="md">
             <Skeleton width="45%" height={22} />
@@ -30,7 +31,7 @@ export default function HomeLoading() {
             ))}
           </GlassCard>
         ))}
-      </div>
+      </MoversGrid>
     </div>
   );
 }

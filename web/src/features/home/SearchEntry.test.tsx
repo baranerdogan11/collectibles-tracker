@@ -13,6 +13,6 @@ describe('SearchEntry', () => {
 
   it('speaks Turkish', () => {
     renderHome(<SearchEntry />, { locale: 'tr' });
-    expect(screen.getByRole('link', { name: 'Kart ve kutu ürünü ara' })).toHaveAttribute('href', '/search');
+    expect(screen.getByRole('link', { name: 'Kart ve kapalı kutu ürün ara' })).toHaveAttribute('href', '/search');
   });
 });
