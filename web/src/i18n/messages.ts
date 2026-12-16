@@ -1,4 +1,4 @@
-import type { Locale } from '@/lib/prefs';
+import type { Locale } from '@/lib/locales';
 
 /** One message file per screen, so each screen's task edits only its own file. */
 export const NAMESPACES = ['common', 'home', 'search', 'item', 'movers', 'settings'] as const;

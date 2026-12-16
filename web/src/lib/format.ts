@@ -1,4 +1,4 @@
-import type { Locale } from './prefs';
+import type { Locale } from './locales';
 
 /** Shown wherever a number is missing. */
 export const EMPTY_VALUE = '—';

@@ -32,5 +32,8 @@
   "placeholder": {
     "comingSoon": "This screen is being built.",
     "itemTitle": "Item details"
+  },
+  "notFound": {
+    "title": "We couldn’t find that page"
   }
 }

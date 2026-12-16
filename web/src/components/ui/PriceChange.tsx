@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { formatChange } from '@/lib/format';
-import { isLocale } from '@/lib/prefs';
+import { isLocale } from '@/lib/locales';
 import { Icon } from './Icon';
 import styles from './PriceChange.module.css';
 

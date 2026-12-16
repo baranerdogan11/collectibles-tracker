@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
 import enCommon from '../../messages/en/common.json';
 import trCommon from '../../messages/tr/common.json';
-import type { Locale } from '@/lib/prefs';
+import type { Locale } from '@/lib/locales';
 
 const MESSAGES = { en: { common: enCommon }, tr: { common: trCommon } } as const;
 

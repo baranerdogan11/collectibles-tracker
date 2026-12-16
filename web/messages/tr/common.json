@@ -32,5 +32,8 @@
   "placeholder": {
     "comingSoon": "Bu ekran hazırlanıyor.",
     "itemTitle": "Ürün ayrıntıları"
+  },
+  "notFound": {
+    "title": "O sayfayı bulamadık"
   }
 }

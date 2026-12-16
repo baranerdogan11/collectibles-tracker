@@ -1,0 +1,39 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bg-gradient);
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(var(--orb-blur));
+  opacity: var(--orb-opacity);
+}
+
+.orb1 {
+  width: 320px;
+  height: 320px;
+  top: -80px;
+  left: -60px;
+  background: var(--orb-1);
+}
+
+.orb2 {
+  width: 380px;
+  height: 380px;
+  top: 35%;
+  right: -140px;
+  background: var(--orb-2);
+}
+
+.orb3 {
+  width: 280px;
+  height: 280px;
+  bottom: -60px;
+  left: 20%;
+  background: var(--orb-3);
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Icon } from './Icon';
 import styles from './ItemThumb.module.css';
 
@@ -18,6 +18,10 @@ export function ItemThumb({ src, alt, kind, size = 48 }: ItemThumbProps) {
   const t = useTranslations('common');
   const [broken, setBroken] = useState(false);
   const box = { width: size, height: size };
+  // An image can fail before React hydrates, when onError has not been attached yet: check on mount too.
+  const checkLoaded = useCallback((img: HTMLImageElement | null) => {
+    if (img && img.complete && img.naturalWidth === 0) setBroken(true);
+  }, []);
 
   if (!src || broken) {
     const iconKind = kind ?? 'generic';
@@ -38,7 +42,7 @@ export function ItemThumb({ src, alt, kind, size = 48 }: ItemThumbProps) {
     <span className={styles.thumb} style={box}>
       {/* Plain <img>: pictures come from the TCGplayer CDN and are already sized. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} width={size} height={size} loading="lazy" onError={() => setBroken(true)} />
+      <img ref={checkLoaded} src={src} alt={alt} width={size} height={size} loading="lazy" onError={() => setBroken(true)} />
     </span>
   );
 }

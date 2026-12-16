@@ -24,8 +24,7 @@ body {
   font-size: var(--text-md);
   line-height: 1.5;
   color: var(--text);
-  background: var(--bg-gradient);
-  background-attachment: fixed;
+  /* No background here: the Backdrop (gradient + orbs) sits behind everything, and a body background would cover it. */
   overflow-x: hidden;
   overflow-wrap: anywhere;
 }

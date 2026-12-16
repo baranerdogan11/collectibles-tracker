@@ -6,6 +6,8 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The dev badge sits over the bottom nav bar on phones (and blocks taps in e2e tests).
+  devIndicators: false,
 };
 
 export default withNextIntl(nextConfig);
