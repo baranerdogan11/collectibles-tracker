@@ -48,6 +48,17 @@ test.describe('search (en)', () => {
     await expect(page.getByText('Type at least 2 letters to search.')).toBeVisible();
   });
 
+  test('after typing, the nav’s Search link still starts a fresh search', async ({ page }) => {
+    await page.goto('/search');
+    const box = page.getByRole('searchbox');
+    await box.fill('charizard');
+    await expect(page.getByRole('list', { name: 'Search results' })).toBeVisible();
+    await expect(page).toHaveURL('/search?q=charizard');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Search', exact: true }).click();
+    await expect(page).toHaveURL('/search');
+    await expect(box).toHaveValue('');
+  });
+
   test('no matches says so', async ({ page }) => {
     await page.goto('/search?q=xyz');
     await expect(page.getByRole('heading', { name: 'No matches for “xyz”' })).toBeVisible();

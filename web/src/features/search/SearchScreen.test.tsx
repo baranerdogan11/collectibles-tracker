@@ -125,7 +125,9 @@ describe('SearchScreen', () => {
       'href',
       '/items/pokemon%3Atcgp%3A84186?variant=pokemon%3Atcgp%3A84186%3Areverse-holofoil',
     );
-    expect(screen.getByText(`${charizard.results.length} matches`)).toBeInTheDocument();
+    // One short line for screen readers, not the whole list.
+    expect(screen.getByRole('status')).toHaveTextContent(`${charizard.results.length} matches`);
+    expect(screen.getByRole('status')).not.toHaveTextContent('Skyridge');
   });
 
   it('leaves out set, number and variant when the API has none', async () => {
