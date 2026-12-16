@@ -1,1 +1,27 @@
-{}
+{
+  "title": "Hareketliler",
+  "summary": "Son {days} günün en büyük fiyat değişimleri. Çok ucuz ve nadiren satılan ürünler dahil edilmez.",
+  "window": {
+    "label": "Zaman aralığı",
+    "days7": "7 gün",
+    "days30": "30 gün"
+  },
+  "kind": {
+    "label": "Ürün türü",
+    "all": "Tümü",
+    "single": "Tekli kartlar",
+    "sealed": "Kapalı ürünler"
+  },
+  "lists": {
+    "risers": "Yükselenler",
+    "fallers": "Düşenler"
+  },
+  "empty": {
+    "risersTitle": "Şu an yükselen yok",
+    "fallersTitle": "Şu an düşen yok",
+    "body": "Bu aralıkta yeterince hareket olmadı. Başka bir zaman aralığı veya ürün türü deneyin."
+  },
+  "error": {
+    "body": "Hareketlileri şu an yükleyemedik."
+  }
+}
