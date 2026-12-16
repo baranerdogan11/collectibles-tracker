@@ -8,6 +8,9 @@ export type MoversChoice = { window: MoversWindow; kind: MoversKind };
 export const MOVERS_WINDOWS: readonly MoversWindow[] = [7, 30];
 export const MOVERS_KINDS: readonly MoversKind[] = ['all', 'single', 'sealed'];
 
+/** The screen shows at most this many rows per list (the API is asked for the same number). */
+export const MOVERS_PER_LIST = 20;
+
 type SearchParams = Record<string, string | string[] | undefined>;
 
 function first(value: string | string[] | undefined): string | undefined {

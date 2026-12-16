@@ -4,11 +4,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { ItemRow } from '@/components/ui/ItemRow';
 import type { Kind, Mover } from '@/lib/api/types';
-import { itemHref } from './moversParams';
+import { itemHref, MOVERS_PER_LIST } from './moversParams';
 import styles from './MoverList.module.css';
-
-/** The screen shows at most this many rows per list (the API is asked for the same number). */
-export const MOVERS_PER_LIST = 20;
 
 type MoverListProps = {
   direction: 'up' | 'down';

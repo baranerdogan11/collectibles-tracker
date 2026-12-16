@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MoversFilters } from './MoversFilters';
-import { renderMovers } from './renderMovers';
+import { renderMovers } from './renderMovers.test-utils';
 
 describe('MoversFilters', () => {
   it('shows the window tabs as links that keep the chosen kind', () => {

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { MOVERS_PER_LIST } from '@/features/movers/MoverList';
 import { MoversView } from '@/features/movers/MoversView';
-import { parseMoversParams } from '@/features/movers/moversParams';
+import { MOVERS_PER_LIST, parseMoversParams } from '@/features/movers/moversParams';
 import { getMovers } from '@/lib/api/server';
 import { getMoney } from '@/lib/money/getMoney';
 

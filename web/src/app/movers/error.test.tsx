@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Component, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/lib/api/client';
-import { renderMovers } from '@/features/movers/renderMovers';
+import { renderMovers } from '@/features/movers/renderMovers.test-utils';
 import MoversError from './error';
 
 /** A small stand-in for the boundary Next.js puts around the page: shows error.tsx when the page throws. */

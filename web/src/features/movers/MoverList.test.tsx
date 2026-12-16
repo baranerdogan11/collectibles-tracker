@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Mover } from '@/lib/api/types';
 import sealed from '@/lib/api/fixtures/movers-7-sealed.json';
 import { MoverList } from './MoverList';
-import { renderMovers } from './renderMovers';
+import { renderMovers } from './renderMovers.test-utils';
 
 const risers = sealed.risers as Mover[];
 const usd = (value: number) => `$${value.toFixed(2)}`;

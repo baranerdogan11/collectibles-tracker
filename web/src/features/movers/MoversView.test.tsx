@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Movers } from '@/lib/api/types';
 import fixture from '@/lib/api/fixtures/movers-30-sealed.json';
 import { MoversView } from './MoversView';
-import { renderMovers } from './renderMovers';
+import { renderMovers } from './renderMovers.test-utils';
 
 const movers = fixture as Movers;
 const usd = (value: number) => `$${value.toFixed(2)}`;

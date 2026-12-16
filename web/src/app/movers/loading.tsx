@@ -10,14 +10,18 @@ export default function MoversLoading() {
   const t = useTranslations('movers');
   const common = useTranslations('common');
   return (
-    <div className={styles.page} aria-busy="true">
+    <div className={styles.page}>
       <header className={styles.header}>
         <h1 className={styles.title}>{t('title')}</h1>
         <p className="visually-hidden" role="status">
           {common('state.loading')}
         </p>
       </header>
-      <Skeleton height={52} width={260} />
+      {/* Same shape as MoversFilters: two pill groups that wrap onto two rows on phones. */}
+      <div className={styles.skeletonFilters} aria-hidden="true">
+        <Skeleton height={52} width={170} />
+        <Skeleton height={52} width={290} />
+      </div>
       <div className={styles.lists}>
         {['up', 'down'].map((list) => (
           <GlassCard key={list} padding="sm">
