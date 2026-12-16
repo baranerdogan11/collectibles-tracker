@@ -1,8 +1,14 @@
-import { useTranslations } from 'next-intl';
-import { PlaceholderPage } from '@/components/shell/PlaceholderPage';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { SettingsView } from '@/features/settings/SettingsView';
+import { getPrefs } from '@/lib/prefs';
 
-// Placeholder from T1 (foundation). The Settings screen's task replaces this file.
-export default function SettingsPage() {
-  const t = useTranslations('common');
-  return <PlaceholderPage title={t('nav.settings')} />;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('settings');
+  return { title: t('title') };
+}
+
+export default async function SettingsPage() {
+  const { locale, currency } = await getPrefs();
+  return <SettingsView locale={locale} currency={currency} />;
 }

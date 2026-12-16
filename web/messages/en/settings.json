@@ -1,1 +1,44 @@
-{}
+{
+  "title": "Settings",
+  "language": {
+    "legend": "Language",
+    "en": "English",
+    "tr": "Türkçe"
+  },
+  "currency": {
+    "legend": "Currency",
+    "USD": "US dollar ($)",
+    "GBP": "British pound (£)",
+    "TRY": "Turkish lira (₺)",
+    "hint": "Prices arrive in US dollars and are converted with the day’s exchange rate."
+  },
+  "save": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Couldn’t save that. Please try again."
+  },
+  "install": {
+    "title": "Install the app",
+    "body": "Add Collectibles Tracker to your home screen and open it like any other app.",
+    "button": "Install app",
+    "installed": "You’re using the installed app.",
+    "iosHint": "On iPhone or iPad: tap Share, then “Add to Home Screen”.",
+    "otherHint": "Look for “Install app” or “Add to Home screen” in your browser’s menu."
+  },
+  "theme": {
+    "title": "Theme",
+    "body": "Dark theme only for now."
+  },
+  "about": {
+    "title": "About",
+    "body": "Price data from TCGplayer via tcgcsv.com. Prices are in US dollars, converted to your currency daily."
+  },
+  "manifest": {
+    "description": "Prices, trends and price zones for trading cards and sealed products."
+  },
+  "offline": {
+    "title": "You’re offline",
+    "body": "Prices need a connection. Reconnect and try again.",
+    "retry": "Try again"
+  }
+}
