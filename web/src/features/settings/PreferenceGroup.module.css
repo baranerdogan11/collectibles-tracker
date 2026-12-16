@@ -1,0 +1,75 @@
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: var(--glass-border);
+  border-radius: var(--radius-control);
+  background: var(--glass-bg);
+  cursor: pointer;
+  transition: background var(--motion-fast) ease;
+}
+
+.option:has(.radio:checked) {
+  background: var(--glass-bg-strong);
+  border-color: var(--text);
+  font-weight: var(--weight-medium);
+}
+
+.option:has(.radio:focus-visible) {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.radio {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--orb-2);
+}
+
+/* The radio's own outline is replaced by the row's (above), which is easier to see. */
+.radio:focus-visible {
+  outline: none;
+}
+
+.status,
+.statusFailed {
+  min-height: 1.5em; /* keeps the card from jumping when the message appears */
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.statusFailed {
+  color: var(--down);
+}

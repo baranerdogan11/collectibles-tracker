@@ -8,7 +8,9 @@ const { setPreference } = await import('./actions');
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 describe('setPreference', () => {
-  beforeEach(() => cookieJar.set.mockClear());
+  beforeEach(() => {
+    cookieJar.set.mockClear();
+  });
 
   it('saves the currency in ct_currency for one year', async () => {
     await expect(setPreference('currency', 'GBP')).resolves.toEqual({ ok: true });

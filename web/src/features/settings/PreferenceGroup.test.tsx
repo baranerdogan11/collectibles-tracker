@@ -21,7 +21,10 @@ function renderGroup() {
 }
 
 describe('PreferenceGroup', () => {
-  beforeEach(() => setPreference.mockReset());
+  beforeEach(() => {
+    // Braces matter: a function returned from beforeEach runs as clean-up after the test.
+    setPreference.mockReset();
+  });
 
   it('is a named group of radios with the current value checked', () => {
     renderGroup();
@@ -50,7 +53,9 @@ describe('PreferenceGroup', () => {
   });
 
   it('also goes back when the request itself fails (offline)', async () => {
-    setPreference.mockRejectedValue(new TypeError('Failed to fetch'));
+    setPreference.mockImplementation(async () => {
+      throw new TypeError('Failed to fetch');
+    });
     renderGroup();
     await userEvent.click(screen.getByRole('radio', { name: 'Turkish lira (₺)' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Couldn’t save that'));
