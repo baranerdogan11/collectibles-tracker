@@ -23,8 +23,8 @@ Pipeline data lives under `data/` (git-ignored); set `CT_DATA_DIR` to put it els
 ## The app
 
 The installable web app (Home, Search, Item detail, Movers, Settings; English and Turkish; USD, GBP, TRY) is in
-[`web/`](web/). Live API: <https://collectibles-tracker-alpha.vercel.app/health>. The app's own address is added
-here after its first deploy ([`docs/DEPLOY.md`](docs/DEPLOY.md#3-vercel-the-app)).
+[`web/`](web/). **Live app: <https://collectibles-tracker-app.vercel.app>** (install it from your phone's browser menu).
+Live API: <https://collectibles-tracker-alpha.vercel.app/health>. Deploy steps: [`docs/DEPLOY.md`](docs/DEPLOY.md#3-vercel-the-app).
 
 ```bash
 cd web && npm ci
